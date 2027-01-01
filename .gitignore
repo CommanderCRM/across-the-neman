@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.trial/
+releases/
+/views/
+/*.png
+/map-report.json
+/map-input/
+/map-output/
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+.env
+.env.*

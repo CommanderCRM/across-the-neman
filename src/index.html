@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no" />
+    <title>Через Неман • {{VERSION}}</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="cab" hidden></canvas>
+    <div id="loading">ЧЕРЕЗ НЕМАН　{{VERSION}}　 ▰▰▰▰▰▱　Загрузка…</div>
+    <header>
+      <h1>
+        <i>v{{VERSION}}</i
+        ><svg width="20" height="16" viewBox="0 0 20 16">
+          <path fill="#f3c248" d="M1 2h12v10H1zM14 5h3l3 4v3h-6z" />
+          <path stroke="#fff" stroke-width="4" stroke-dasharray="4 7" d="M3 13h16" /></svg
+        ><span id="routeName">Pagėgiai — Советск</span>
+      </h1>
+      <div id="mode">01.01.2000</div>
+      <div id="job"></div>
+      <button id="dispatch">Диспетчерская　F2</button>
+    </header>
+    <output hidden id="rec"></output><output hidden id="fps"></output>
+    <div hidden id="marker"></div>
+    <div hidden id="probe">
+      <span id="copyNote" role="status"></span
+      ><input id="location" readonly hidden aria-label="Координаты для отчёта" /><button
+        id="copyAgain"
+        hidden
+      >
+        Копировать
+      </button>
+    </div>
+    <nav>
+      <button id="pick" aria-pressed="false" title="Координаты точки · F4">⌖ Точка</button>
+      <button id="menu">☰　Меню</button>
+      <article hidden id="panel">
+        <h1>Через Неман {{VERSION}}</h1>
+        <button id="orders">Диспетчерская　F2</button
+        ><button id="quality">Графика · высокая</button>
+        <details id="video">
+          <summary>Настроить графику</summary>
+          <label
+            >Масштаб
+            <select id="resolution">
+              <option value="auto">Авто</option>
+              <option value="100">100%</option>
+              <option value="90">90%</option>
+              <option value="80">80%</option>
+              <option value="70">70%</option>
+            </select></label
+          >
+          <output id="dimensions"></output>
+          <label
+            >Сглаживание
+            <select id="aa">
+              <option>FXAA</option>
+              <option value="MSAA">MSAA 4×</option>
+              <option value="off">Выкл.</option>
+            </select></label
+          >
+          <label
+            >Тени
+            <select id="shadows">
+              <option value="both">Все</option>
+              <option value="near">Ближние</option>
+              <option value="off">Выкл.</option>
+            </select></label
+          >
+          <label><input id="contact" type="checkbox" />Контактные тени</label>
+          <label><input id="water" type="checkbox" />Отражения на воде</label>
+          <label><input id="road" type="checkbox" />Отражения на дороге</label>
+          <label><input id="post" type="checkbox" />Постобработка</label>
+          <button id="standard">Сбросить настройки профиля</button>
+        </details>
+        <button id="limit">Лимит · 60 FPS</button><button id="fpsToggle">Счётчик FPS　F3</button
+        ><button id="record" aria-pressed="false">Записать отчёт · F8</button
+        ><button id="saveReport" hidden>Скачать отчёт ещё раз</button
+        ><button id="period">Время суток</button><button id="snow">Снег · вкл</button
+        ><button id="motor">Звук · вкл　 N</button><button id="camera">Сменить камеру　 C</button
+        ><button id="restart">Начать заново　 R</button>
+        <hr />
+        <p>
+          ↑ ↓　Газ / тормоз и задний ход<br />← →　Руль · Пробел　Тормоз<br />E　Погрузка и
+          выгрузка<br />V　Кабина / снаружи<br />M　Карта и маршрут
+        </p>
+        <button id="close">Продолжить поездку</button>
+      </article>
+    </nav>
+    <aside>
+      <div>NEMAN <span>GPS • 2000</span><span id="country">LT</span></div>
+      <canvas id="map" width="450" height="324"></canvas>
+      <div>
+        <button id="minus" aria-label="Отдалить">−</button
+        ><button style="font: 11px monospace; padding: 5px 10px" id="overview">КАРТА M</button
+        ><button id="plus" aria-label="Приблизить">+</button>
+      </div>
+    </aside>
+    <footer><canvas id="dial" width="500" height="500" aria-label="Спидометр"></canvas></footer>
+    <div id="msg"></div>
+    <div id="touch">
+      <div><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button></div>
+      <div><button data-k="ArrowDown">↓</button><button data-k="ArrowUp">↑</button></div>
+    </div>
+    <button id="action" hidden>E Загрузить почту</button>
+    <dialog id="jobs">
+      <h1>Диспетчерская　·　01.01.2000</h1>
+      <fieldset>
+        <legend>Свободная поездка</legend>
+        <label>Автомобиль<select id="freeTruck"></select></label>
+        <label>Город<select id="freeTown"></select></label>
+        <label>Предприятие<select id="freePlace"></select></label>
+        <button id="freeStart">Начать поездку</button>
+      </fieldset>
+      <fieldset>
+        <legend>Фиксированные рейсы</legend>
+        <label>Автомобиль<select id="orderTruck"></select></label>
+        <label>Отправление<select id="orderFrom"></select></label>
+        <label>Назначение<select id="orderTo"></select></label>
+        <label>Груз<select id="orderGoods"></select></label>
+        <div id="orderNote"></div>
+        <button id="orderStart">Начать рейс</button>
+      </fieldset>
+      <p class="warning">Начало новой поездки сбросит груз и счётчик рейсов.</p>
+      <button id="dismiss">Вернуться　Esc</button>
+    </dialog>
+    <section id="sheet" hidden>
+      <h1><span id="mapJob">Почтовый рейс</span>　|　Карта дорог　·　01.01.2000</h1>
+      <div id="tools">
+        <button id="out">−</button><button id="in">+</button><button id="fit">Вся карта</button
+        ><button id="cityMap">Советск</button><button id="locate">Грузовик</button
+        ><button id="back">Вернуться　Esc</button>
+      </div>
+      <canvas id="atlas"></canvas>
+      <div id="points">
+        <label>Населённый пункт<select id="town"></select></label>
+        <label>Предприятие<select id="place"></select></label>
+        <button id="plan">Проложить маршрут</button><button id="cancelRoute">Снять маршрут</button>
+        <output id="summary" aria-live="polite"></output>
+      </div>
+    </section>
+    <div id="lic">
+      ©
+      <a href="https://www.openstreetmap.org/copyright" target="_blank"
+        >OpenStreetMap contributors · ODbL</a
+      >　Mapzen Terrain Tiles　Poly Haven CC0
+    </div>
+    <div hidden id="warning" role="alert"></div>
+    <script src="game.js"></script>
+  </body>
+</html>

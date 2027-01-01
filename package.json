@@ -1,0 +1,27 @@
+{
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "three": "^0.170.0"
+  },
+  "name": "neman",
+  "private": true,
+  "version": "1.14.5",
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "map:check": "node tools/map-check.cjs",
+    "test": "npm run map:check && node tests/map-audit.cjs && npm run build && node tests/architecture.cjs && node tests/detail.cjs && node tests/gpu-time.cjs && node tests/journey.cjs && node tests/dairy-drive.cjs && node tests/city.cjs && node tests/sound.cjs && node tests/browser.cjs && node tests/diagnostics.cjs && node tests/report.cjs && node tools/build.cjs --test && node tests/dairy.cjs && node tests/exit.cjs && node tests/neighbourhood.cjs && node tests/check-stream.cjs && node tests/signs.cjs && node tests/perf.cjs && node tests/graphics.cjs && node tests/city-browser.cjs && node tests/city-load.cjs && node tests/gazelle.cjs",
+    "package": "npm run build && node tools/package.cjs",
+    "lint": "eslint src tools tests eslint.config.mjs",
+    "format": "prettier --write \"src/**/*.{js,html,css}\" \"tools/**/*.{js,cjs}\" \"tests/**/*.{js,cjs}\" eslint.config.mjs package.json .prettierrc.json",
+    "format:check": "prettier --check \"src/**/*.{js,html,css}\" \"tools/**/*.{js,cjs}\" \"tests/**/*.{js,cjs}\" eslint.config.mjs package.json .prettierrc.json"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "prettier": "3.10.3"
+  },
+  "license": "MIT",
+  "description": "A browser-based winter trucking simulator set along the Neman River on 1 January 2000."
+}
