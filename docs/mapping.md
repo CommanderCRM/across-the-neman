@@ -1,21 +1,21 @@
-# Создание карты
+# Building the map
 
-Для сборки и редактирования игрового мира достаточно шести JSON в assets/. Они служат эталоном версии. Python и исходные XML нужны только для повторного импорта. Карта стилизована под зиму 2000 года, геометрия и расстояния местами упрощены.
+The six JSON files in assets/ are the reference inputs for this release. They are sufficient to build the game. Python and the original extracts are only needed when reimporting geography. The winter 2000 setting uses simplified geometry and distances.
 
-## От данных к игре
+## From coordinates to roads
 
-1. В tools/geo.py точка 21.906° E, 55.08° N соответствует (0, 0). X растёт на запад, Y на юг. На основном участке один градус долготы соответствует 63 800 м, широты — 111 320 м. Часть восточной дороги сжата в tools/dairy.py.
-2. Проверьте основу в assets/route.json и линии в assets/infill.json. Местные проезды и пути к входам строит tools/lanes.js. Грузовой GPS использует отдельный граф. Добавление тропинки не создаёт маршрут для грузовика.
-3. Для съездов и разрывов бордюра используйте tools/roadworks.js. В Советске сопоставьте их с src/city-roads.js и src/city-yards.js. Для новой площадки проверьте src/companies.js и связь с навигацией.
-4. Выполните `npm run map:check` и посмотрите map-report.json. Затем `npm run build` создаст сектора через tools/sectors.js. Откройте dist/index.html и проверьте повороты, рельеф, снег и коллизии.
+1. In tools/geo.py, 21.906° E, 55.08° N maps to (0, 0). X increases westward and Y southward. The main corridor uses 63,800 metres per degree of longitude and 111,320 per degree of latitude. tools/dairy.py compresses part of the eastern road.
+2. Check assets/route.json and assets/infill.json. tools/lanes.js connects local streets to buildings. A footpath alone does not add a truck route. Truck navigation uses a separate graph.
+3. Edit tools/roadworks.js for ramps and kerb openings. In Sovetsk, check src/city-roads.js and src/city-yards.js too. Register new depots in src/companies.js and check their navigation nodes.
+4. Run `npm run map:check` and inspect map-report.json. Run `npm run build` to bake sectors with tools/sectors.js. Open dist/index.html to check turning clearance, grades, snow and collisions.
 
-Для сравнения 14 точек выполните `node tools/build.cjs --test` и `node tests/remaster.cjs views` после установки Chromium. Сохраните кадры до правки в другом каталоге. У развилки Mikytai проверьте, что обочина не пересекает полосу, а GPS продолжает вести по нужной дороге.
+After installing Chromium, run `node tools/build.cjs --test` then `node tests/remaster.cjs views` for 14 camera positions. Keep reference shots in a separate directory. At the Mikytai fork, check that the shoulder stays out of the lane and GPS follows the correct branch.
 
-## Импорт основной карты
+## Main corridor import
 
-Python 3.10+, стандартная библиотека. Подготовьте в map-input/ две выгрузки OpenStreetMap XML и сжатую плитку Mapzen Skadi. Снимки не входят в репозиторий. Для сверки указаны SHA-256 входных файлов, на которых воспроизведены пять JSON версии 1.14.5.
+Use Python 3.10+ and the standard library. Put two OpenStreetMap XML extracts and a compressed Mapzen Skadi tile in map-input/. The raw snapshots are external. These SHA-256 values identify the inputs that reproduced five JSON files in 1.14.5.
 
-| Файл | bbox (запад, юг, восток, север) или плитка | SHA-256 |
+| File | Bounding box (west, south, east, north) or tile | SHA-256 |
 | --- | --- | --- |
 | osm.xml | 21.88,55.072,21.927,55.141 | `6b1e534825bd52e9844cddd14fd6d1c17abf47f1bd27445ece25f4831f2e4178` |
 | east.xml | 21.926,55.091,21.956,55.141 | `ba520100ff664025148dc9ac2973ea05ef81780521f6023b41dd0f0a288c9816` |
@@ -27,10 +27,10 @@ python3 tools/infill.py map-input/osm.xml --base map-output
 python3 tools/sovetsk_blocks.py map-input/osm.xml --base map-output
 ```
 
-Первая команда через extract.py создаёт route.json, addresses.json и gps.json. Следующие две создают infill.json и sovetsk.json. Без --base используется текущий assets/route.json. Все три команды пишут в map-output/ и принимают --out для выбора другой папки. При новом снимке проверьте идентификаторы дорог в extract.py. Сравните результат с assets/ и перенесите только проверенные файлы.
+The first command runs extract.py and writes route.json, addresses.json and gps.json. The other commands write infill.json and sovetsk.json. Without --base they read the current assets/route.json. All three default to map-output/ and accept --out. When using a newer snapshot, check way IDs in extract.py. Compare the output with assets/ before moving verified files into place.
 
-## Молочный маршрут
+## Milk route
 
-Используйте готовый assets/dairy.json. Для перерасчёта нужны отдельный ответ OSRM, два XML и плитки N55E021 и N55E022. Координаты и порядок аргументов указаны в tools/dairy.py. Этот скрипт пишет прямо в assets/dairy.json относительно рабочего каталога. Запускайте его из отдельной рабочей папки с пустым подкаталогом assets/, передав абсолютные пути. Исходный комплект в репозиторий не входит. Геометрия свежего ответа OSRM может отличаться. После импорта проверьте сжатие расстояний и проедьте маршрут через `node tests/dairy-drive.cjs` после сборки.
+Use the shipped assets/dairy.json. Reimporting requires a separate OSRM response, two XML files and tiles N55E021 and N55E022. See tools/dairy.py for coordinates and argument order. It writes directly to assets/dairy.json under the working directory. Run it from a scratch directory with an empty assets/ subdirectory and pass absolute paths. The original inputs are not bundled, and new OSRM responses may differ. Check the compressed distances and run `node tests/dairy-drive.cjs` after rebuilding.
 
-[Источники данных](../THIRD_PARTY.md) · [Ограничения автоматических проверок](../DEVELOPMENT.md#карта-в-1144)
+[Data licences](../THIRD_PARTY.md) · [Validation limits](../DEVELOPMENT.md#map-validation)

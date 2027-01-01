@@ -1,0 +1,22 @@
+Across the Neman | Map database
+
+© OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+
+The adapted geographic database is available under the Open Database
+License (ODbL) 1.0 at https://opendatacommons.org/licenses/odbl/1-0/
+
+This notice covers the OpenStreetMap-derived database in route.json,
+addresses.json, gps.json, dairy.json, sovetsk.json and infill.json,
+including the geographic edits supplied with the map generators.
+The game ZIP includes these data and the corresponding source modules
+under map-source/. The source distribution keeps them at the project root.
+The original software is licensed under MIT. Separately sourced content
+retains its own terms. See THIRD_PARTY.md and LICENSE at the archive root.
+
+Milk route geometry via OSRM (https://project-osrm.org/).
+Elevation from Mapzen Terrain Tiles, Skadi N55E021 and N55E022.
+Europe terrain data produced using Copernicus data and information funded
+by the European Union - EU-DEM layers. Global GMTED2010 and SRTM terrain
+data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data
+from NOAA. See https://github.com/tilezen/joerd/blob/master/docs/attribution.md

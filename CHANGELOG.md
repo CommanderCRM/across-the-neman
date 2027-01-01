@@ -1,125 +1,96 @@
-# Изменения
+# Changelog
 
-## 1.14.5 · Инструменты и документация
+## 1.14.5 — Source distribution
 
-- Обновлены инструкции для разработчиков, добавлены MIT для кода и перечень источников ресурсов.
-- Импорт основной карты, улиц и домов по умолчанию пишет результаты в map-output/. Сверьте изменения перед переносом в assets/.
-- Для извлечения улиц и домов из XML больше не требуется плитка высот.
+- Added English documentation, the MIT software licence and a [resource inventory](THIRD_PARTY.md). Playable builds include the adapted database, source modules and attribution. Added OSRM to the on-screen credits.
+- Main route, street and building imports default to map-output/. Review changes before moving them to assets/. Street and footprint extraction no longer needs an elevation tile.
 
-## 1.14.4 · Обновление территории
+## 1.14.4 — Map remaster
 
-Перестроены перекрёстки, примыкания и подходы к зданиям. Добавлена проверка карты. [Подробности версий 1.14.0–1.14.4](ROADMAP.md#1140--советск-и-дорожное-окружение).
+Rebuilt intersections, access roads and paths to building entrances. Added automated geometry and connectivity checks. See the [map guide](docs/mapping.md).
 
-## Предыдущие технические изменения
+## 1.14.0–1.14.3 — City deliveries
 
-## Рендер 1.10.0
+Expanded Sovetsk, added free starts at businesses, introduced the GAZ-2705 mail van and GAZ-3302 bread truck, and moved deliveries to shared contracts. See [completed milestones](ROADMAP.md#completed-milestones).
 
-В высоком качестве engine.js передаёт линейный цвет и глубину в optics.js. При поддержке EXT_color_buffer_float используется RGBA16F. Иначе кадр записывается в RGBA8. MSAA 4× доступно при поддержке формата. В альфа-канале асфальта materials.js кодирует влажность для экранных отражений. За пределами кадра используется цвет дымки. Параметры освещения, тумана и фар задаются в weather.js.
+## 1.13.3 — Engine synthesis
 
-Лёгкое качество использует прямой рендер с обычным дистанционным туманом. Проверка tests/check-stream.cjs сохраняет кадры light-I-J.png для всех сочетаний времени суток (день, сумерки, ночь) и погоды (снег, метель, туман, ясно). В ночную метель используется вид из кабины.
+Cylinder pulses now drive idle and acceleration. The browser builds exhaust and mechanical layers on first use. Only the road and air-release samples remain from 1.13.2. The OM 366 uses firing order 1–5–3–6–2–4 and the ZMZ-53 uses 1–5–4–2–6–3–7–8. Delay and level differences model the two V8 exhaust banks. [Diesel reference](https://lume.ufrgs.br/bitstream/10183/13473/1/000645914.pdf#page=133) · [V8 reference](https://www.uazbuka.ru/lib/carb/carb126.pdf#page=7)
 
-## Материалы 1.11.0
+## 1.13.2 — Field recordings
 
-В src/materials.js находятся покрытия трассы, боковых улиц и почтовых дворов, снег с проталинами, обочины, отвалы и окисленный металл. Покрытия используют готовые карты из assets и процедурные маски. У снега координаты общие для соседних участков. В src/primitives.js металлические элементы отделены от остальных при группировке. Снимки surface-*.png из tests/check-stream.cjs показывают склон, КПП, мост и город.
+Introduced four CC0 Freesound excerpts for diesel and V8 idle, rolling noise and pneumatic release. Later synthesis replaced the two idle recordings. See [current recording credits](THIRD_PARTY.md#sound).
 
-## Дальность и детализация 1.11.1
+## 1.13.1 — Truck audio
 
-В src/detail.js дальность зависит только от плотности тумана и качества графики. Практические пределы 175–650 игровых метров. Дальность загрузки участков остаётся независимой от видимости. Дальние плитки рельефа сохраняют контур ближних и используют 240 вместо 800 треугольников.
+Audio starts with dispatch. N toggles the mix and V changes the acoustics. Local Web Audio layers cover acceleration, coasting, shifts, reverse, pavement and shoulder noise, braking and impacts. Estimated lateral acceleration drives sliding sound. Two early engine sounds generated in Sound were downmixed and looped with overlap. Gear and RPM follow handling and the tachometer. The references were the [OM 366 inline-six](https://www.camperonline.it/magazine/cataloghi/N%2BB-Listino-ClouL-1996.pdf#page=3) and [ZMZ-53 petrol V8](https://www.zr.ru/content/articles/934569-gaz-53-istoriya-gruzovika/).
 
-После node tools/build.cjs --test запустите node tests/render-load.cjs. Скрипт измеряет вызовы и треугольники Three.js, включая тени, отражения и постобработку. Для сравнимости используется дискретное время по 17 мс, 800×500, снег, день и вторая камера. Это не тест частоты кадров. tests/detail.cjs проверяет сшивку сетки, адаптацию и профиль высот.
+## 1.13.0 — Floodplain and Mercedes-Benz 814 E
 
-## Застройка 1.12.0
+Fields gained tracks, furrows under snow, drainage swales, embankments, shelter belts, reeds, shrubs and dry grass. The two-axle box truck has a short cab, paired rear tyres, external tank and underslung spare. Revised acceleration and steering accompany the model.
 
-src/architecture.js выбирает вариант дома по контуру, этажности, району и индексу. src/facades.js создаёт текстуры и маски подсветки окон. В src/district.js находятся крыши, балконы, эркеры, ворота и витрины. Почтовые здания и киоски размещены в src/streets.js. Стилизация не устанавливает фактический возраст или назначение конкретного дома. tests/architecture.cjs проверяет все участки, коньки крыш и свободное место вокруг киосков.
+A [1994 box truck](https://www.truck1.eu/trucks/box-trucks/mercedes-benz-814-e-box-with-laderbordwand-1000-kg-a976246.html) and [1996 chassis catalogue](https://www.camperonline.it/magazine/cataloghi/N%2BB-Listino-ClouL-1996.pdf#page=3) informed the design. The game uses a 4,250 mm wheelbase and 235/75 R17.5 tyres. The body, PAŠTAS livery and handling are adaptations. Historical use by the Lithuanian postal service in 2000 is unconfirmed.
 
-## Диагностика 1.12.1
+## 1.12.10 — Leaving Pagėgiai
 
-src/diagnostics.js измеряет частоту отрисовки по исходным отметкам requestAnimationFrame. Для поиска места используйте pos(s) из network.js и точку в координатах Three.js (x, h, −y). Координаты грузовика даны отдельно от пересечения луча с поверхностью. Для проверки интерфейса tests/diagnostics.cjs задаёт синтетические интервалы кадров и подменяет запись в буфер, включая сценарий отказа.
+Four entrances share vertices with the highway. Curves share cross-sections. The right-hand exits now meet local streets with a snow island between them. Connected Sodų g. to the next street and removed barriers and markings across entrances. src/sedan.js supplies parked and moving saloons. Vans remain separate. tests/exit.cjs checks traffic dimensions and three clear-weather views.
 
-## Вывески и дорожные знаки 1.12.2
+## 1.12.9 — Dispatch and approaches
 
-src/signage.js рисует лицевые стороны на Canvas и строит тонкие щиты с серой оборотной стороной. Формы и цвета стилизованы под регион. Адреса из OpenStreetMap относятся ко времени картографирования. Генерируйте assets/addresses.json и assets/route.json вместе через tools/extract.py, поскольку адрес ссылается на индекс здания в houses. В сектор попадают адреса ближайших домов. Для таблички нужна обращённая к дороге стена длиной от 7 м.
+The simulation waits for a job selection. F2 reopens dispatch and Esc resumes driving. Floodplain houses and route 141 barns now share footprint, model and access coordinates. Entrances reach across shoulders to the asphalt. Levelled the base near Mikytai. tools/lanes.js groups streets by intersections and width, checks links up to 300 m against buildings and water, and flags disconnected streets.
 
-После node tools/build.cjs --test запустите node tests/signs.cjs для восьми проверок из кабины и с близкого расстояния. Кадры approach-* и plate-* остаются вне архивов.
+## 1.12.8 — Places and streets
 
-## Рендер 1.12.3
+Linked town and business selectors served four businesses in three towns. Changing a GPS destination preserved cargo and job progress. Moved the GAZ-53 ladder uprights behind the tank. tools/lanes.js combined local roads with pedestrian approaches. src/lanes.js encoded roads, pavements and paths in the red, green and blue channels of each sector mask for both detail levels.
 
-Лимит в src/pacing.js использует часы requestAnimationFrame. Опция без ограничения сохраняет цель адаптации 60 FPS. В режиме «Авто» при устойчивой нехватке кадров в окне 1,2 с уменьшаются масштаб рендера и радиус мелких деталей. Для возврата качества нужны несколько стабильных окон. Горизонт сохраняется, туман в высоком качестве применяется к дальней геометрии до сглаживания, затем добавляется атмосферная дымка по глубине. Вдали стены и крыши квартала объединяются в одну сетку без текстур. Пороги переключения 285 и 315 м отсчитываются от границы сферы квартала.
+## 1.12.7 — Milk run
 
-Дальняя карта теней обновляется через 0,25 с игрового времени или при перемещении от 6 м. Отражение реки пересчитывается через 1/24 с или при заметном изменении камеры или цвета неба. Ближние тени обновляются каждый кадр.
+F2 switched job and truck. The two post offices kept indices 0 and 1, the farm and dairy gained indices 2 and 3. assets/dairy.json stores offsets from Mikytai, elevations, distance and building outlines. Sources include OpenStreetMap, the OSRM demo router and Mapzen Skadi. See tools/dairy.py and the extra Lumpėnai extract bounds 21.987,55.101,22.052,55.121. The rural section uses a 0.39 scale, smoothed profile and adapted bends. The farm and yards are stylised.
 
-После node tools/build.cjs --test запустите node tests/perf.cjs для сравнения стоимости рендера в кабине на трассе и мосту. По 16 кадров с интервалом 17 мс после установочного кадра, окно 1024×640. Скрипт выводит среднее количество вызовов и треугольников, минимум и максимум вызовов. Реальную частоту кадров измеряйте через F3 в обычном браузере.
+## 1.12.6 — Graphics controls and reports
 
-## Запись проезда 1.12.4
+src/graphics.js separates scale, antialiasing and effects. The WebGL canvas has no hardware antialiasing. MSAA uses four scene samples. Three.js FXAA runs after tone mapping. With screen effects and smoothing off, the renderer draws directly. Contact shadows reduce the weight of samples across large depth jumps. tests/graphics.cjs covers modes, reloads and portrait layout.
 
-src/report.js записывает только по запросу игрока. Интервал между двумя отрисованными кадрами сопоставляется первому из них. В samples строки соответствуют columns, а settings.from задаёт индекс первой строки с этими параметрами. Индексы начинаются с нуля. Параметры расшифрованы в legend. Пропущенные ограничителем обновления экрана входят во время кадра. dtMs измеряет интервал requestAnimationFrame, а не время работы GPU.
-В summary частота равна числу интервалов, делённому на их суммарную длительность в секундах. Перцентили берутся по ближайшему рангу вверх. low1Fps появляется после 100 интервалов. samples[summary.worstSampleIndex] указывает на самую длинную задержку. tests/report.cjs проверяет выгрузку файла из браузера, исключение паузы, смену камеры и лимита, повторное скачивание и новый сеанс.
+Report schema 3 preserves the first 13 columns. callbackLagMs compares performance.now at entry with the requestAnimationFrame timestamp. drawSubmitMs is part of cpuMs. rafMs includes every interval up to the next accepted frame, so its length is skippedRAF + 1. summary.callbacks counts callback intervals, timeSharePct groups active time by frame duration and unskippedLongMs totals intervals of at least 29 ms with no cap skips. These metrics cannot determine physical display latency or refresh.
 
-## Диагностика и отрисовка 1.12.5
+## 1.12.5 — Frame timing and water
 
-Ограничитель привязан к времени requestAnimationFrame. При задержке браузера он заново рассчитывает срок следующего кадра. tests/detail.cjs проверяет частоты от 30 до 240 Гц и серию с пропусками.
+The limiter recalculates its deadline after browser delays. tests/detail.cjs covers 30–240 Hz and dropped callbacks. prepareRiver warms a 128 × 80 bridge target and the Water reflection buffer. The main and F4 cameras see layers 0 and 1. Reflections see layer 0. tests/perf.cjs compares water and ice programs on startup and first use. High quality uses six depth pairs for contact shadows and up to ten wet-road reflection steps.
 
-При старте prepareRiver рисует сцену моста в буфер 128×80. Отражение использует штатный буфер Water. Основная камера и F4 видят слои 0 и 1, камера отражения видит только 0. В tests/perf.cjs сравниваются идентификаторы программ воды и льда при загрузке и на участке включения. Высокое качество использует шесть пар выборок глубины для контактных теней и до десяти шагов отражения на мокром асфальте.
+Schema 2 preserved eight initial columns. cpuMs covers frame processing through draw submission, including driver stalls. waitMs covers the interval to the next accepted frame. gpuMs uses asynchronous EXT_disjoint_timer_query_webgl2 queries and may overlap both. Never sum all three. gpuTimer indicates extension support. Unavailable, pending or invalid GPU times are null. skippedRAF counts rejected callbacks. mirrorCalls counts river reflection draws within drawCalls. Zero can mean reuse or an absent pass.
 
-Формат F8 имеет schema=2. Первые восемь колонок прежние. cpuMs измеряет прошедшее время от начала обработки принятого кадра до отправки команд отрисовки, включая задержки драйвера. waitMs измеряет промежуток от отправки до начала следующего принятого кадра, включая работу браузера и ограничителя. dtMs по-прежнему берётся из отметок requestAnimationFrame. Эти часы могут расходиться.
-gpuMs измеряется асинхронно через EXT_disjoint_timer_query_webgl2 для проходов draw. Работа GPU может пересекаться с другими интервалами. Складывать все три поля нельзя. gpuTimer показывает наличие расширения. При недоступном, незавершённом или недостоверном замере gpuMs равен null. skippedRAF считает вызовы, которые отклонил ограничитель. mirrorCalls равен числу вызовов отрисовки отражения реки внутри drawCalls. Ноль означает использование готового отражения или отсутствие этого прохода.
+## 1.12.4 — Drive reports
 
-## Настройки и диагностика 1.12.6
+src/report.js records on request. Each rendered frame owns the interval to its successor, including cap skips. samples follows columns. settings.from is the first zero-based row with those settings. See legend for values. dtMs measures browser frame intervals.
 
-Профили в src/graphics.js задают масштаб, сглаживание и независимые эффекты. Холст WebGL работает без аппаратного сглаживания. Режим MSAA использует четыре выборки в буфере сцены. FXAA из Three.js обрабатывает цвет после тональной коррекции. При выключенных экранных эффектах и сглаживании сцена рисуется напрямую. В контактных тенях фильтр ослабляет вклад пары выборок при большом скачке глубины. tests/graphics.cjs проверяет режимы, перезагрузку и портретное окно.
+Summary FPS divides interval count by total seconds. Percentiles use nearest rank rounded up. low1Fps requires 100 intervals. samples[summary.worstSampleIndex] identifies the longest pause. tests/report.cjs verifies download, excluded pauses, camera and cap changes, retry and fresh sessions.
 
-В schema=3 первые 13 колонок F8 сохранены. callbackLagMs — разность между performance.now при входе и отметкой requestAnimationFrame. Она не измеряет задержку дисплея. drawSubmitMs входит в cpuMs. rafMs содержит интервалы между последовательными вызовами браузера до следующего принятого кадра включительно. Длина массива равна skippedRAF + 1. summary.callbacks учитывает интервалы с пропусками, timeSharePct показывает процент активного времени по диапазонам длительности кадра в мс. unskippedLongMs суммирует интервалы от 29 мс без пропусков ограничителя. Эти поля не измеряют физическую частоту развёртки.
+## 1.12.3 — Frame pacing
 
-## 1.12.7 · Молочный рейс
+src/pacing.js uses requestAnimationFrame time. Uncapped mode keeps a 60 FPS adaptation target. Auto reduces resolution and small-detail range after sustained shortfalls over 1.2 seconds. Recovery takes several stable windows. The horizon stays visible. Distant shadows refresh every 0.25 game seconds or after 6 m of movement. River reflections refresh after 1/24 s or significant camera changes. tests/perf.cjs compares 16 fixed-step cab frames on the road and bridge.
 
-F2 открывает выбор заказа. Текущий автомобиль меняется вместе с заказом. В общей сети сохранены почтовые точки 0, 1, добавлены ферма 2 и завод 3. Станция s на боковых дорогах соответствует развилке, для диагностики используйте x, y. Тесты dairy-drive.cjs и dairy.cjs проверяют вождение до разгрузки и интерфейс соответственно.
+## 1.12.2 — Signs
 
-assets/dairy.json содержит смещения относительно Mikytai, высоту, пройденные метры вдоль маршрута и контуры зданий. Данные © OpenStreetMap contributors (ODbL), геометрия через router.project-osrm.org, высоты Mapzen Skadi. Исходные параметры в tools/dairy.py, дополнительная выгрузка lumpenai.xml с bbox 21.987,55.101,22.052,55.121. Для штатной сборки внешние выгрузки не нужны. Вне застройки масштаб дороги 0,39. Профиль сглажен, повороты адаптированы, дворы и ферма стилизованы.
+src/signage.js draws faces on Canvas and builds thin panels with grey backs. Shapes and colours follow regional references. Street addresses use OSM data. tests/signs.cjs covers eight cab and close-up views. Approach and plate captures stay outside the release archives.
 
-## 1.12.8 · Места и улицы
+## 1.12.1 — Diagnostics
 
-На карте два связанных списка. GPS использует четыре предприятия в трёх населённых пунктах, смена цели сохраняет груз и рейс. У лестницы ГАЗ-53 прямые стойки позади выпуклого торца и верхний возврат к заднему обручу.
+src/diagnostics.js measures rendered frames from requestAnimationFrame timestamps. Use pos(s) and the Three.js coordinate conversion in the [developer guide](DEVELOPMENT.md#reading-a-point-report) to locate a report.
 
-tools/lanes.js при сборке объединяет местные дороги из route.json и dairy.json с короткими пешеходными подходами к зданиям. За основу взяты OpenStreetMap и те же преобразования координат, что у домов. Подходы к фасадам рассчитаны игрой и условны. Местные проезды дополняют окружение и видны на обеих картах. Граф грузовых маршрутов не менялся.
+## 1.12.0 — Buildings
 
-src/lanes.js рисует маску покрытия при загрузке сектора. Красный канал соответствует проезжей части, зелёный тротуару, синий дорожкам. Маска используется на обоих уровнях детализации земли и освобождается вместе с сектором. Тротуары вдоль 141 в Lumpėnai и Vilkyškiai имеют отдельную геометрию. В tests/neighbourhood.cjs предусмотрены проверка выбора мест и контрольные кадры для проверки модели и улиц.
+src/architecture.js selects a building by footprint, floor count, district and index. src/facades.js generates surface textures and illuminated window masks. src/district.js manages local geometry.
 
-## 1.12.9 · Диспетчерская и подъезды
+## 1.11.1 — Distance and level of detail
 
-При запуске симуляция ждёт выбора рейса. В дороге F2 позволяет вернуться к выбору или продолжить текущий рейс по Esc.
+Fog density and quality set a practical range of 175–650 game metres. Sector loading remains independent. Distant terrain preserves tile outlines with 240 triangles instead of 800.
 
-Дома в пойме и амбары дороги 141 используют общие координаты для контура, модели и подъезда. Съезды пересекают обочину до края асфальта. У Mikytai выровнено основание развилки, восточнее трассы высота поймы задана общей плавной поверхностью.
+After a test build, tests/render-load.cjs measures draw calls and triangles including shadows, reflections and postprocessing. It uses 17 ms steps, 800 × 500, snow, daytime and the second camera. It measures scene complexity. tests/detail.cjs checks seams, adaptation and elevations.
 
-При сборке tools/lanes.js находит группы улиц по пересечениям и ширине покрытия. Соединения длиной до 300 м проверяются на здания и русло. Если остаются изолированные участки, сборка сообщает об ошибке. Сначала соединяются улицы, затем дорожки. Восстановленные связи условны и не расширяют область движения грузовика.
+## 1.11.0 — Materials
 
-## 1.12.10 · Выезд из Pagėgiai
+src/materials.js handles trunk roads, side streets, postal yards, patchy snow, shoulders, snowbanks and oxidised metal. tests/check-stream.cjs captures surface views on slopes, at checkpoints, on the bridge and in town.
 
-Четыре примыкания используют общие с краем трассы вершины. На изгибах соседние участки имеют общее поперечное сечение. Съезды справа привязаны к местным улицам, между ними появился снежный островок. Sodų g. соединена с соседней улицей. Убраны препятствия и разметка поперёк въездов.
+## 1.10.0 — Rendering
 
-src/sedan.js задаёт общую модель движущихся и припаркованных седанов. Фургоны сохранены. tests/exit.cjs воспроизводит три положения грузовика в ясную погоду и проверяет габариты трафика в тестовой сборке.
-
-## 1.13.0 · Зимняя пойма и Mercedes-Benz 814 E
-
-На полях появились колеи, борозды под снегом, дренажные ложбины, невысокие насыпи и лесополосы. В пойме растёт камыш. По краям полей встречаются кусты и сухие травы. Формы участков, посадки и мелкие перепады высот созданы процедурно. Маршруты и служебные дворы сохранены.
-
-Почтовый рейс обслуживает двухосный Mercedes-Benz 814 E. У него короткая кабина, спаренные задние колёса, наружный бак и запасное колесо под фургоном. Изменены разгон, торможение и геометрия поворота.
-
-Образец кузова — [закрытый фургон 814 E 1994 года](https://www.truck1.eu/trucks/box-trucks/mercedes-benz-814-e-box-with-laderbordwand-1000-kg-a976246.html). Для модели выбрана база 4250 мм и шины 235/75 R17,5 по [таблице шасси 814 в каталоге 1996 года, стр. 3](https://www.camperonline.it/magazine/cataloghi/N%2BB-Listino-ClouL-1996.pdf#page=3). Габариты надстройки, окраска PAŠTAS и динамика адаптированы для игры. Принадлежность машины литовской почте в 2000 году не подтверждена.
-
-## 1.13.1 · Звук грузовиков
-
-Звук включён по умолчанию после выбора рейса. Клавиша N и кнопка «Звук» в меню управляют всем миксом. Режим камеры V меняет акустику. Никаких внешних запросов во время игры не требуется.
-
-Для Mercedes-Benz 814 E ориентиром послужил [рядный шестицилиндровый дизель OM 366](https://www.camperonline.it/magazine/cataloghi/N%2BB-Listino-ClouL-1996.pdf#page=3), для ГАЗ-53 — [бензиновый V8 ЗМЗ-53](https://www.zr.ru/content/articles/934569-gaz-53-istoriya-gruzovika/). Два исходных звука созданы в Sound, сведены в моно и зациклены с перекрытием. Остальные слои строятся в Web Audio. Это художественная имитация. Передачи и обороты согласованы с игровой моделью движения и тахометром.
-
-Слышны разгон, сброс газа, переключения, задний ход, качение по дороге и обочине, торможение и удар о препятствие. Звук скольжения зависит от расчётного бокового ускорения и торможения. Удары воспроизводятся при остановке физическим ограничителем движения. Проезжающие машины сохраняют прежнюю модель трафика.
-
-## 1.13.2 · Записи реальных машин
-
-Добавлены четыре аудиофрагмента Freesound под CC0. Авторы и ссылки указаны в PLAY.txt и в README.txt игровой сборки. Записанные дизель и бензиновый V8 слышны на холостых. Под нагрузкой остаются петли Sound из 1.13.1. Дорожный гул дополняет шум шин. У Mercedes используется отдельная запись пневмотормозов грузовика. Для проверки выберите рейс, разгонитесь и затормозите до полной остановки, затем сравните с движением в кабине по V. N управляет всем звуком.
-
-## 1.13.3 · Синтез двигателей
-
-Теперь и холостой ход, и разгон строятся по импульсам цилиндров. Браузер создаёт собственные звуки выхлопа и механики при первом выборе машины. От 1.13.2 остались две записи CC0 для шума дороги и пневмотормозов. Видео для сравнения перечислены в PLAY.txt. Файлы с записями моторов и подключение к YouTube игре не нужны.
-
-Для рядного OM366 использован порядок 1–5–3–6–2–4, для ЗМЗ-53 — 1–5–4–2–6–3–7–8. Раздельные выпускные коллекторы V8 смоделированы разницей задержки и уровня. Ориентиры по устройству двигателей — [OM366](https://lume.ufrgs.br/bitstream/10183/13473/1/000645914.pdf#page=133) и [ЗМЗ-53](https://www.uazbuka.ru/lib/carb/carb126.pdf#page=7).
+High quality passes linear colour and depth from engine.js to optics.js. EXT_color_buffer_float enables RGBA16F with RGBA8 as fallback. Asphalt alpha stores wetness for screen-space reflections. weather.js controls lighting, fog and headlights. Light quality uses direct rendering and distance fog. tests/check-stream.cjs captures time and weather combinations.

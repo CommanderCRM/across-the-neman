@@ -1,80 +1,67 @@
-# Как устроена игра
+# Developer guide
 
-Для разработки используйте Node.js 24 или новее и npm. Для обычной игры достаточно распаковать игровой ZIP и открыть `index.html`. Описание зависимостей, проверки и этот документ входят в архив исходников.
+Use Node.js 24+ and npm. The [player guide](PLAY.txt) covers the standalone ZIP. Source archives include dependency manifests, tests and these notes.
 
-## Где вносить изменения
+## Where to make changes
 
-| Задача | Файлы |
-|---|---|
-| Изменить размеры кузова, оси, разгон или торможение | `src/vehicle-specs.js` |
-| Изменить сборку фургона, цистерны или легкового автомобиля | `src/vehicles.js`, `src/tanker.js`, `src/sedan.js` |
-| Подобрать цвет или материал | `src/palette.js`, `src/materials.js`, `src/primitives.js` |
-| Изменить габариты секторов, сетку рельефа или пороги загрузки | `src/world-config.js` |
-| Проверить поворот или столкновение | `src/physics.js`, `tests/routes.js`, `tests/dairy-drive.cjs` |
-| Изменить сеть, маршруты или отображение карты | `src/network.js`, `src/routing.js`, `src/map.js` |
-| Изменить состав рейса и порядок остановок | `src/contracts.js`, `src/orders.js`, `src/delivery.js` |
-| Изменить улицы Советска и дворы | `src/sovetsk.js`, `src/city-roads.js`, `src/city-yards.js` |
-| Изменить местные проезды | `tools/lanes.js`, `src/lanes.js` |
-| Исправить окно или кнопку | `src/index.html`, `src/style.css`, `src/game.js` |
+| Task | Starting points |
+| --- | --- |
+| Startup, local packets and sector selection | src/start.js, src/resources.js, src/stream.js |
+| Truck dimensions, axles, acceleration and braking | src/vehicle-specs.js |
+| Cab, box body, tanker and van | src/mb814.js, src/vehicles.js, src/tanker.js, src/gazelle.js |
+| Road network and physics | src/network.js, src/physics.js |
+| Map, routing and instruments | src/map.js, src/routing.js, src/instruments.js |
+| Order and sequence of stops | src/contracts.js, src/orders.js, src/delivery.js |
+| Sovetsk streets and service yards | src/sovetsk.js, src/city-roads.js, src/city-yards.js |
+| Local lanes and paths | tools/lanes.js, src/lanes.js |
+| Sector grid and streaming thresholds | src/world-config.js |
+| Menus and controls | src/index.html, src/style.css, src/game.js |
 
-Правьте файлы в `src`, `tools` и `assets`. Каталоги `dist` и `.trial` создаёт сборщик. Сжатие JavaScript применяется только к игровой сборке.
+Edit src/, tools/ and assets/. The build creates dist/ for release and .trial/ for tests. Only production JavaScript is minified. The production build copies the map inputs and local modules used by the sector and game bundles to map-source/ for offline access. See [licensing](THIRD_PARTY.md) before distributing a modified build.
 
-## Как читать координаты из отчёта
+## Reading a point report
 
-В диагностике используются игровые метры. Оси X и Y лежат в плоскости карты, высота обозначена h. В исходной проекции X растёт на запад, Y на юг. Для Three.js точка имеет координаты `(x, h, -y)`. Например, диагностическая точка `(-610.34, -1994.83, 11.89)` соответствует `new THREE.Vector3(-610.34, 11.89, 1994.83)`.
+X and Y are map coordinates in game metres. X increases westward, Y southward and h measures elevation. Three.js uses `(x, h, -y)`. The point `(-610.34, -1994.83, 11.89)` becomes `new THREE.Vector3(-610.34, 11.89, 1994.83)`.
 
-- `s` задаёт положение вдоль основной трассы. Оно отсчитывается по сжатой игровой карте. У боковых веток станция привязана к месту примыкания. Для поиска точного места сохраняйте также X и Y.
-- `pos(s, offset)` возвращает положение относительно оси трассы. Положительное смещение направлено вправо при движении в сторону увеличения s.
-- `xy(origin, lateral, forward)` переводит локальные смещения в координаты мира. `localXY` выполняет обратное преобразование. Угол t задан в радианах, направление вперёд равно `(sin(t), cos(t))`.
-- `near` ищет ближайший образец профиля для рельефа. `nearest` проецирует точку на ближайшее ребро дорожного графа. Физика и GPS используют вторую функцию.
-- В `assets/route.json` профиль трассы начинается с отметки −100 м. Строки идут с шагом 5 м. Первые два поля задают X и Y, остальные 21 поле содержат высоты поперечного профиля. Его центр имеет индекс 12 при нумерации с нуля.
+- `s` is the station along the compressed main road. Side roads inherit the station of their junction. Keep X and Y to locate a point precisely.
+- `pos(s, offset)` uses positive offsets to the right when moving towards increasing s.
+- `xy(origin, lateral, forward)` converts local offsets into world coordinates. `localXY` reverses the transformation. Heading t is in radians, with forward vector `(sin(t), cos(t))`.
+- `near` finds the nearest terrain profile sample. Physics and GPS use `nearest` to project onto the closest graph edge.
+- The profile in assets/route.json starts at −100 m in 5 m steps. Each row has X and Y followed by 21 height samples across the road. The centre is at zero-based index 12.
 
-## Как устроены дороги
+## Roads
 
-В `network.js` функция `edge` связывает узлы, добавляет стоимость проезда в оба списка соседей и индексирует отрезок для поиска по координатам. У ребра есть радиус покрытия r и радиус движения driveRadius, который может захватывать часть обочины. Контуры зданий ограничивают движение отдельно. Изменяя перекрёсток, проверяйте осевую линию, стык поверхностей, разрывы снежных валов и размещение столбиков.
+In network.js, `edge` joins nodes, adds travel costs to both adjacency lists and indexes the segment spatially. Radius `r` measures pavement coverage. `driveRadius` can include a shoulder. Building footprints constrain motion separately. Check centrelines, surface joins, snowbank openings and bollards after editing a junction.
 
-Навигатор считает расстояние от выбранного предприятия по графу. Для сжатых участков стоимость учитывает масштаб дороги, поэтому расстояние на GPS может отличаться от длины линии на карте. Порядок четырёх мест доставки в `stops` используется в логике заданий и интерфейсе.
+GPS measures travel cost along the graph to the chosen business. Costs account for compressed sections. Map length and displayed trip distance can therefore differ. Use stable place keys for jobs. Local lines from tools/lanes.js feed both map and ground rendering. A truck route also needs a graph edge.
 
-Местные проезды и дорожки собираются в `tools/lanes.js`. Одни и те же линии рисуются на карте и на поверхности земли. Для проезда грузовика требуется также ребро графа. При сборке выполняется проверка связности местных улиц.
+## Vehicle geometry
 
-## Как меняется модель грузовика
+Local −Z points towards the cab. Parts use metres. The mail truck's bodyPanel takes a centre, width, height, length and slope. Tank dimensions are independent of end caps and hoops. After a size change check collision margins, rear axle offset, wheelbase and each vehicle's halfTrack. Driving parameters use m/s², m/s and radians.
 
-У обеих моделей кабина направлена вдоль локальной оси −Z. Размеры деталей заданы в метрах. У почтового фургона `bodyPanel` строит деталь по её центру, ширине, высоте, длине и углу наклона. У цистерны длина и поперечные размеры заданы отдельно от положения торцов и обручей.
+In primitives.js, `box(parent, color, x, y, z, width, height, depth, geometry, rotateZ, rotateX)` scales geometry about its centre. Static components can be batched. Moving components keep local transforms.
 
-Параметры коллизий описывают запас вокруг кузова. Изменив габариты, проверьте `collision`, смещение задней оси и положение машины в боксе. Для расчёта поворота и вращения колёс каждая машина использует собственную половину колеи `halfTrack`. Параметры `driving` задают ускорения в м/с², скорости в м/с и углы в радианах.
+## Streaming and detail
 
-В `primitives.js` вызов `box(parent, color, x, y, z, width, height, depth, geometry, rotateZ, rotateX)` масштабирует геометрию относительно центра. Статические детали могут сразу попасть в общую группу отрисовки. Для подвижных узлов сохраняются локальные преобразования.
+tools/sectors.js divides the world into 480 × 480 m sectors. Each holds up to sixteen 120 m terrain tiles. A 6 m grid gives 21 × 21 vertices including edges. Heights are stored in millimetres. Coarse and full meshes share their boundaries to avoid cracks.
 
-## Подгрузка и детализация
+resources.js loads local script packets so file URLs work. stream.js measures distance to the nearest point of each sector square.
 
-`tools/sectors.js` делит мир на секторы 480 × 480 м. В каждом помещается до 16 участков рельефа по 120 м. Шаг сетки 6 м, включая края получается 21 × 21 вершина. Сборщик сохраняет высоты в миллиметрах. Обычная и упрощённая сетки используют общую границу, чтобы между соседними участками не появлялись щели.
+| Distance | Action |
+| --- | --- |
+| Up to 640 m | Load before opening dispatch |
+| Up to 840 m | Fetch missing nearby sectors in the background |
+| Beyond 1,060 m | Unload and release resources |
 
-`resources.js` читает локальные пакеты через теги script. Это позволяет запускать игру с диска. `stream.js` измеряет расстояние до ближайшей точки квадрата сектора.
+Weather and workload also affect visibility and detail. district.js constructs geometry and releases it on eviction. random.js provides separate deterministic sequences. Preserve call order within each sequence when visuals should stay unchanged.
 
-| Расстояние | Что происходит |
-|---|---|
-| До 640 м | Начальная загрузка перед открытием диспетчерской |
-| До 840 м | Фоновая загрузка ближайших недостающих секторов |
-| Более 1060 м | Выгрузка сектора и освобождение его ресурсов |
+## Local verification
 
-Радиусы относятся к загрузке. Видимость и детализация на кадре зависят также от погоды и нагрузки. `district.js` создаёт геометрию и освобождает её при удалении сектора. `random.js` выдаёт отдельные повторяемые последовательности для генерации окружения. Сохраняйте порядок вызовов внутри каждой последовательности при правках без визуальных изменений.
+Follow [the command list](CONTRIBUTING.md#local-checks). Run `npm run format` to apply Prettier to JS, HTML and CSS including tests and build scripts. Python 3.10+ and external extracts are only needed for geography import. Optional checks include `ruff check tools` and `ruff format --check tools`.
 
-## Проверки
+### Comparing two versions
 
-```sh
-npm ci
-npm run lint
-npm run format:check
-npx playwright install chromium
-npm test
-npm run package
-```
-
-Команда `npm run format` применяет Prettier к JavaScript, HTML и CSS, включая тесты и сборщик. Для отдельных скриптов подготовки геоданных нужны Python 3.10+ и исходные выгрузки. При наличии Ruff их можно проверить командами `ruff check tools` и `ruff format --check tools`. Сборка игры читает подготовленные JSON и не запускает Python.
-
-### Как сравнить кадры двух версий
-
-В каталоге эталонной версии выполните первые две команды. В каталоге изменённой версии выполните следующие две. Для версии 1.12.10 можно указать абсолютный путь к новому `tests/visual.cjs`, оставив текущим каталогом проект 1.12.10.
+Run the first pair of commands in the reference tree and the second in the candidate tree. Use sibling checkouts and separate output directories.
 
 ```sh
 node tools/build.cjs --test
@@ -84,120 +71,101 @@ node tools/build.cjs --test
 node tests/visual.cjs ../candidate ../reference
 ```
 
-Используйте разные каталоги вывода и одинаковую среду Chromium, включая шрифты. Проверка фиксирует размер окна, шаг кадров и генератор случайных чисел, подставляет одинаковую строку версии и сравнивает десять PNG целиком. При расхождении она выводит названия кадров и завершается с ошибкой. Результаты на другом графическом драйвере могут отличаться.
+For 1.12.10, invoke the newer tests/visual.cjs by absolute path from the older project root. Keep Chromium, fonts and graphics driver consistent. The script fixes the viewport, frame step, random seed and version text. It compares ten complete PNGs and exits with the mismatched names on failure.
 
-## Ландшафт и почтовая машина в 1.13.0
+## Landscape and Mercedes chassis
 
-- В src/world-config.js задан охват terrainCoverage. Дополнительные прямоугольники districts задаются в метрах через west, east, north, south. Ось Y направлена на юг. Прямоугольник включает генерацию поверхности за пределами коридора. Улицы, адреса и высотные данные для новых районов добавляются отдельно.
-- src/landscape.js задаёт поперечную координату поля и профиль канав. Формулу parcel и шаг 184 м нужно менять одновременно с шейдером fields в src/materials.js. В пределах 13 м от ближайшего отсчёта маршрута добавочный рельеф равен нулю.
-- tools/sectors.js записывает в tiles координаты, высоты в миллиметрах и маску полей 0–255. В cover хранятся вид растения, X, Y, отметка поверхности и высота в метрах. Четвёртый элемент дерева в trees задаёт отметку земли для упрощённой лесополосы. Ближние деревья используют прежний формат из трёх значений.
-- src/mb814.js строит кабину и ходовую часть. src/vehicles.js собирает кузов и переключает машины. Положения осей, радиус шин и параметры движения находятся в src/vehicle-specs.js. Для проверки модели tests/exit.cjs сохраняет виды postal и fields из тестовой сборки.
+Version 1.13.0 introduced terrainCoverage in src/world-config.js. Rectangles in districts use west, east, north and south in metres. They extend terrain generation beyond the route corridor. Supply new streets, addresses and elevation data separately.
 
-## Звуковая система 1.13.1
+Keep the parcel formula and 184 m interval in src/landscape.js in sync with the fields shader in src/materials.js. Added relief fades to zero within 13 m of the closest route sample.
 
-- Пакеты om366 и zmz53 собираются из монофонических WAV PCM16, 24 кГц, по пять секунд. Загрузчик запрашивает пакет выбранного рейса через локальный скрипт. Декодированные буферы повторно используются в том же сеансе. Для замены подготовьте петлю без скачка амплитуды на стыке.
-- В src/drivetrain.js задаются эталонные обороты петли, холостой ход и коэффициенты передач. Нулевой индекс массива rates соответствует задней передаче. Обороты для звука и тахометра вычисляются вместе, даже если звук отключён.
-- В src/physics.js impactSpeed хранит скорость перед заблокированным перемещением в текущем кадре. shoulder оценивает долю колеи за границей покрытия. Эти значения не влияют на движение.
-- src/audio.js управляет ресурсами, паузой и общей громкостью. src/soundscape.js смешивает петлю двигателя, выхлоп, трансмиссию, дорожные шумы и короткие события. Фильтр кабины стоит перед общим компрессором.
-- После npm run build запустите node tests/sound.cjs. Тест рендерит по 10 секунд на машину в OfflineAudioContext. Если NEMAN_CAPTURE указывает на существующий каталог, туда записывается моно PCM s16le с частотой 24 кГц. tests/browser.cjs проверяет сигнал после компрессора в работающей игре, отключение по N и паузу на карте.
+In tools/sectors.js, tiles contain coordinates, millimetre elevations and a 0–255 field mask. Each cover entry stores species, X, Y, ground elevation and plant height in metres. The fourth trees value supplies the base elevation for distant tree belts. Near trees retain their three-value format.
 
-## 1.13.2 · Дополнительные слои
+src/mb814.js builds the cab and chassis. src/vehicles.js adds the box and switches vehicles. Wheel positions, tyre radius and handling live in src/vehicle-specs.js. Run tests/exit.cjs on the test build to capture the postal and fields views.
 
-Список clips в src/drivetrain.js задаёт power, idle, road и только для дизеля air. Буферы кешируются по идентификатору, поэтому смена рейса не требует повторного чтения rolling. Уровни idle и power меняются по синусу и косинусу в зависимости от оборотов и нагрузки. Дорожная петля привязана к скорости машины. Сброс воздуха воспроизводится один раз после отпускания тормоза или остановки.
+## Audio
 
-В assets лежат готовые моно WAV 24 кГц. Начало исходного фрагмента и длина петли в секундах для dieselIdle составляют 3,3 и 5, для v8Idle — 14,55 и 3,2, для rolling — 3 и 6. Перекрытие на стыках 0,35 с. airRelease содержит первые 1,35 с с плавным затуханием. Источники и лицензии перечислены в PLAY.txt.
+### Current synthesis
 
-## 1.13.3 · Генератор звука
+Since 1.13.3, synthesize in src/combustion.js creates 40 four-stroke cycles at 1,200 RPM. Mechanical and exhaust layers have equal length. Pulse tails wrap to the start. In src/soundscape.js both layers play at current RPM divided by reference RPM. src/drivetrain.js derives load from throttle, slope, direction, shifts and tanker payload. Index zero of rates is reverse. The tachometer and audio share RPM calculations even while muted.
 
-В src/combustion.js функция synthesize создаёт по 40 полных четырёхтактных циклов при 1200 об/мин. Слои выхлопа и механики имеют одинаковую длину. По окончании буфера затухающие импульсы продолжаются с его начала. В src/soundscape.js скорость обоих слоёв равна отношению текущих оборотов к опорным. В src/drivetrain.js акустическая нагрузка зависит от газа, уклона, направления, переключения и загрузки цистерны. Физика движения не менялась.
+src/physics.js reports impactSpeed immediately before a blocked move and shoulder as the fraction of track outside the pavement. These are sound inputs. src/audio.js handles resources, pause and volume. The mixer combines engine, exhaust, transmission, road and short events. Cab filtering precedes the master compressor.
 
-Частотные ориентиры из коротких фрагментов воспроизведения в Chromium приблизительны. В ролике Mercedes на 9–12 с видны пики около 47 и 93 Гц. В роликах ГАЗ-53 на первых восьми секундах заметны компоненты в области 110–170 Гц и 540–620 Гц. Это спектр роликов с окружающими шумами. Точные обороты, давление и длина выпускных труб по ним не измерялись.
+Reference playback in Chromium suggested peaks near 47 and 93 Hz at 9–12 seconds in the Mercedes clip. The first eight seconds of the GAZ-53 clips had energy around 110–170 and 540–620 Hz. Ambient noise limits these observations. They cannot establish exact RPM, pressures or pipe lengths. [Mercedes reference](https://www.youtube.com/watch?v=d9qgLXwQyEI) · [GAZ-53 reference A](https://www.youtube.com/watch?v=Y06GKM5Cpok) · [GAZ-53 reference B](https://www.youtube.com/watch?v=uhQNvOU-6rs)
 
-В tests/sound.cjs проверяются соотношение гармоник обоих моторов, нагрузка на подъёме и спуске, доступные аудиоресурсы и итоговый сигнал. В актуальном наборе clips остались rolling и airRelease. Описания звуковых петель 1.13.1 и 1.13.2 выше относятся к прошлым версиям.
+### Historical sample layers
 
-## Советск в 1.14.0
+Version 1.13.1 streamed five-second mono 24 kHz PCM16 om366 and zmz53 loops, caching decoded buffers per session. In 1.13.2, idle and power used sine/cosine crossfades driven by speed and load. The old dieselIdle excerpt started at 3.3 s and lasted 5 s. v8Idle started at 14.55 s and lasted 3.2 s. Crossfades lasted 0.35 s. Only rolling and airRelease remain. Road playback follows speed. Air release plays once after braking or stopping. See [sample provenance](THIRD_PARTY.md#sound).
 
-В версии 1.14.0 были два грузовых рейса и городская поездка без груза. В `orders.js` маршрут задаётся ключами мест. Числовые индексы для карты вычисляются при загрузке. В удалённом режиме «Советск» E выбирала следующий пункт круга только после остановки в текущем боксе. Поле `exitVia` задаёт направление выезда. При отклонении или выборе места на карте GPS снова ищет кратчайший путь.
+### Audio checks
 
-### География и допущения
+After a normal build, run `node tests/sound.cjs`. It checks harmonics, hill load, resources and output in OfflineAudioContext. Set NEMAN_CAPTURE to an existing directory to save mono 24 kHz s16le PCM. tests/browser.cjs checks the live signal after compression, N mute and map pause.
 
-Оси улиц упрощены по локальной выгрузке [OpenStreetMap](https://www.openstreetmap.org/#map=16/55.0823/21.8936). Примеры идентификаторов линий — 757910070 (Гагарина), 67826886 (Гончарова), 187771198 и 193110366 (Баумана), 187771215 и 187771216 (Талаха), 68020519 (Комсомольская), 192217074 (Студенческая). Координаты в метрах от 21,906° в. д. и 55,08° с. ш. X растёт к западу, Y к югу. Профили сглажены между узлами с привязкой к высотам основной дороги. В городской застройке сырые высоты из тайла N55E021 заметно меняются между соседними отсчётами.
+## Sovetsk
 
-Для Победы доступны [карточка снимка 1970–1980 годов](https://etoretro.ru/pic237639.htm) и [описание пешеходной улицы](https://autotravel.ru/otklik.php/20077). В выгрузке участок 1085809723 имеет класс residential. В игре он исключён из проезда грузовиков, а существующий подъезд к почте сохранён. Источники не устанавливают точные границы пешеходной зоны, одностороннее движение и доступ во дворы зимой 2000 года. На игровых улицах разрешены оба направления. Два предприятия и их дворы вымышлены. Фасады типовые, этажность при отсутствии данных подобрана процедурно.
+Version 1.14.0 offered two jobs and an empty city drive. orders.js resolves place keys to map indices at startup. The former city mode advanced with E only when stopped in the correct bay. exitVia indicates departure direction. Leaving the planned route or choosing another place triggers a shortest-path search.
 
-### Проверки
+### Geography and assumptions
 
-- `node tests/city.cjs` проверяет шесть направлений между тремя точками, отклонение от маршрута, движение по участкам кольца и манёвры на площадках. Начальные положения для отдельных манёвров задаются в тесте.
-- После `node tools/build.cjs --test` запустите `node tests/city-browser.cjs` для проверки диспетчерской и карты, затем `node tests/city-load.cjs` для сравнения нагрузки. Последний выводит станцию, число секторов, вызовы отрисовки, треугольники и дальность. Для сравнения версий запустите тот же скрипт из каталога каждой сборки.
-- Сектора содержат индексы отрезков улиц по координатам середины. Их геометрия монтируется с районом и освобождается с ним. Обе площадки обслуживания и граф остаются в памяти, поэтому GPS доступен издалека.
+[OpenStreetMap around Sovetsk](https://www.openstreetmap.org/#map=16/55.0823/21.8936) supplies street geometry. Example way IDs include Gagarina 757910070, Goncharova 67826886, Baumana 187771198 and 193110366, Talakha 187771215 and 187771216, Komsomolskaya 68020519 and Studencheskaya 192217074. Elevations are smoothed between nodes and anchored to the main road because adjacent urban samples from N55E021 vary sharply.
 
-### Нагрузка в контрольных точках
+A [period photograph](https://etoretro.ru/pic237639.htm) and [pedestrian street description](https://autotravel.ru/otklik.php/20077) informed Pobedy Street. Way 1085809723 was residential in the extract. Trucks avoid it while retaining post office access. Historical one-way rules, pedestrian limits and yard access in winter 2000 remain uncertain. Game streets run both ways. The print works and warehouse are fictional. Generic façades use procedural floor counts where data is missing.
 
-Chromium с программным WebGL (SwiftShader), без сети, 1024 × 640, кабина, дальность 600 м. Среднее за 16 вызовов отрисовки после загрузки точки. Сравнение отражает сложность сцены. Скорость реального GPU и задержки при непрерывной езде здесь не измерялись.
+### City tests and rendering cost
 
-| Место (станция) | Вызовы 1.13.3 → 1.14.0 | Треугольники 1.13.3 → 1.14.0 |
-|---|---:|---:|
-| Мост (2670) | 737 → 743 | 323 333 → 337 883 |
-| Талаха (3866) | 550 → 586 | 228 136 → 264 608 |
-| Почта (4032) | 441 → 391 | 156 349 → 199 913 |
-| Граница сектора x = 960 (4104) | 350 → 333 | 130 072 → 157 914 |
+Run `node tests/city.cjs` to check six directions between three sites, deviations, circuit segments and yard manoeuvres. Some manoeuvres use preset starting positions. After a test build, run tests/city-browser.cjs for dispatch and the map, then tests/city-load.cjs in each checkout. Street segments belong to sectors by midpoint. Their geometry unloads with the district while service locations and the graph remain available to GPS.
 
-В центре стало больше геометрии. У почты прирост около 28%. Для мелких деталей городских фасадов используются группы по 60 м и отсечение в 105 м от границы группы. Дальность самих зданий сохранена.
+Historical means over 16 renders after loading each site in offline Chromium with SwiftShader, 1024 × 640, cab view and 600 m range. These counts describe scene complexity. They do not measure real GPU speed or driving stalls.
 
-## Свободная поездка в 1.14.1
+| Station | Draw calls 1.13.3 → 1.14.0 | Triangles 1.13.3 → 1.14.0 |
+| --- | ---: | ---: |
+| Bridge (2670) | 737 → 743 | 323,333 → 337,883 |
+| Talakha (3866) | 550 → 586 | 228,136 → 264,608 |
+| Post office (4032) | 441 → 391 | 156,349 → 199,913 |
+| Sector edge x = 960 (4104) | 350 → 333 | 130,072 → 157,914 |
 
-`src/orders.js` хранит два фиксированных рейса и список доступных автомобилей. В свободной поездке список остановок содержит только стартовое предприятие. `src/places.js` заполняет списки города и предприятия из общей сети для GPS и диспетчерской. Нажатие «Начать поездку» применяет выбор. Отмена через Esc сохраняет текущую машину, позицию и груз.
+Geometry near the post office increased by about 28%. Small façade details use 60 m groups and disappear 105 m from the group boundary. Building range stayed unchanged.
 
-При сбросе цель GPS берётся из второй остановки. Если её нет, маршрут снимается. Режим «03 Советск» и особые правила выезда по кругу удалены. Типография и склад по-прежнему доступны через карту.
+## Free driving and dispatch
 
-`node tests/city.cjs` проверяет 12 сочетаний автомобиля и предприятия, свободный выезд вперёд и повторный старт. Проверки городских улиц и альтернативных путей сохранены. `node tests/city-browser.cjs` после тестовой сборки проверяет старт ГАЗ-53 от типографии, выбор склада через карту и переход на почтовый рейс.
+Version 1.14.1 removed the dedicated city loop. Free driving keeps a single starting business in the itinerary. src/places.js uses the same town and location data for dispatch and GPS. Starting applies the selection. Esc preserves the current vehicle, position and load. A reset targets the second stop when present, otherwise it clears the route. The initial test matrix covered two trucks at six businesses. It now covers four trucks at ten businesses.
 
-## ГАЗель и городская почта в 1.14.2
+The four job selectors in src/game.js share a row index into orders. Free driving selects the vehicle and business independently. F8 reports record model and job.
 
-Четыре списка фиксированного рейса в `src/game.js` выбирают одну запись `orders`. Индекс выбранной строки одинаков во всех четырёх списках. В свободном режиме `fleet` и выбор предприятия независимы. В отчёте F8 поля model и job отличают три машины и свободное движение.
+## GAZ-2705 and city mail
 
-Для городской почты массив itinerary содержит почту дважды, первым и последним пунктом. Индекс stage указывает на следующую операцию, а drops задаёт партии в мешках. Начальная загрузка равна их сумме. Остаток хранится в bags. Счётчик рейсов увеличивается только при подтверждении на почте после двух разгрузок. Ручная смена GPS не меняет этап. На городском круге при отправлении из двора GPS предлагает другой путь через соседний квартал. В свободной поездке это предпочтение отключено.
+The post office appears at both ends of the itinerary. Stage identifies the next action. The initial load equals the sum of the drops. Confirm both handovers and return to the post office to increment the trip count. A manual GPS choice leaves the job stage unchanged. The city route can prefer an alternative exit via an adjacent block. Free driving disables that preference.
 
-### Прототип и допущения
+The [1995–2002 three-seat GAZ-2705 with ZMZ-4026](https://www.drom.ru/catalog/lcv/gaz/gazelle/272216/) measures 5.47 × 2.075 × 2.20 m. Wheelbase is 2.90 m, front and rear track 1.70 and 1.56 m. An [early body photograph](https://oldcarfoto.ru/photo/111441/) informed the proportions. Estimated overhangs are 0.99 and 1.58 m, wheel radius 0.345 m. Livery, plate, load, handling and gear ratios are fictional. Edit geometry in src/gazelle.js and axle positions and bounds in src/vehicle-specs.js.
 
-[ГАЗ-2705 с ЗМЗ-4026](https://www.drom.ru/catalog/lcv/gaz/gazelle/272216/) в трёхместном исполнении 1995–2002 годов. Размер кузова 5,47 × 2,075 × 2,20 м, база 2,90 м, передняя и задняя колея 1,70 и 1,56 м. [Фотография раннего кузова](https://oldcarfoto.ru/photo/111441/) служит ориентиром для пропорций. Свесы 0,99 и 1,58 м и радиус колеса 0,345 м оценены для игровой модели. Схема окраски, номер, загрузка, динамика и передаточные отношения условные. Геометрия создаётся в `src/gazelle.js`, расположение осей и границы кузова заданы в `src/vehicle-specs.js`.
+The inline-four petrol profile uses [firing order 1–2–4–3](https://auto.kombat.com.ua/dvigatel-zmz-4025-i-zmz-4026-gazel-gaz-3302-gaz-2705-obshhee-ustroystvo/), individual resonances, idle speed, five forward gears and reverse. Web Audio generates the engine sound.
 
-Звук рядного четырёхцилиндрового бензинового двигателя синтезируется в Web Audio с [порядком работы 1–2–4–3](https://auto.kombat.com.ua/dvigatel-zmz-4025-i-zmz-4026-gazel-gaz-3302-gaz-2705-obshhee-ustroystvo/). Для фургона настроены отдельные резонансы, холостой ход, пять передач и задний ход. Записи двигателя из видео не использованы.
+## Bread and shared contracts
 
-### Проверки
+In src/contracts.js each stop defines a site key, load change and optional action label. Positive quantities load the vehicle, negative quantities unload it. Bread and empties change hands in one action. Mail allows a return job at the destination. Milk requires a new pickup at the farm. City circuits finish on confirmation at the starting depot.
 
-- `node tests/city.cjs` проверяет 18 стартов и замкнутый рейс ГАЗели с управлением через физику от начальной погрузки до подтверждения возврата.
-- После `node tools/build.cjs --test` команда `node tests/gazelle.cjs` проверяет автозаполнение, посадку, клавиатуру и экранную кнопку, пропуск чужого двора, повторные действия, сброс и свободный режим. В этой проверке браузер получает позиции остановок напрямую.
-- После `npm run build` команда `node tests/sound.cjs` прогоняет все три профиля в OfflineAudioContext.
+src/companies.js links sites, regions and GPS nodes. src/cargo.js defines units, nominal weight and body type. src/orders.js checks compatibility, locations and balance and computes the load at each stage. src/delivery.js checks position, speed and pause state. The fraction of maximum job payload interpolates acceleration and braking. This approximates mass effects. The GAZ-3302 shares a cab and engine profile with the GAZ-2705 but has a different cargo body.
 
-## Хлебный рейс и общие заказы в 1.14.3
+Additional footprints come from a local OSM snapshot. See [import instructions](docs/mapping.md). Street layouts, storeys and yards are simplified. A [2006 document](https://www.garant.ru/hotlaw/kaliningrad/144495/) informed the bakery address. A [current shop](https://api.spar-online.ru/contacts/stores/1177/) locates Gagarina Street and a [body reference](https://www.26auto.ru/gaz/lmg/gmd04/gaz3302fh/) informed the sections. Receiving bays, livery, weights and holiday shifts are fictional.
 
-В `src/contracts.js` каждая остановка задаёт ключ площадки, изменение количества груза и необязательную надпись кнопки. Положительные значения означают погрузку, отрицательные — выгрузку. Обмен хлеба и тары происходит за одно действие. Для международной почты разрешено начинать обратный рейс в пункте доставки. Для молока после выгрузки нужна новая погрузка на ферме. У городских заказов последняя операция завершает круг.
+Run `node tests/city.cjs` to drive both city circuits without moving the truck between stops. Run `node tools/build.cjs --test && node tests/gazelle.cjs` for Chromium checks that place the truck at each bay. These cover automatic selection, cab view, keyboard and screen actions, wrong yards, repeated actions, restart and free driving.
 
-`src/companies.js` связывает площадки с регионами и узлами GPS. `src/cargo.js` задаёт единицы, условную массу и тип кузова. `src/orders.js` проверяет кузов, адреса и баланс, рассчитывает остатки на каждом этапе. `src/delivery.js` проверяет место, скорость и паузу. Доля от максимальной массы груза данного рейса плавно меняет параметры разгона и торможения. Это приближение, полноценная физика массы запланирована позже. ГАЗ-3302 и ГАЗ-2705 используют общую кабину и профиль ЗМЗ, кузова разные.
+## Map generation
 
-Дополнительные контуры взяты из локального снимка OSM. Для повторного извлечения см. [инструкцию по импорту](docs/mapping.md). Для обычной сборки эти файлы не нужны. Улицы, этажность и дворы упрощены. Указание Красной, 2а основано на [документе 2006 года](https://www.garant.ru/hotlaw/kaliningrad/144495/). [Магазин на Гагарина](https://api.spar-online.ru/contacts/stores/1177/) служит современным ориентиром. [Описание кузова](https://www.26auto.ru/gaz/lmg/gmd04/gaz3302fh/) подтверждает компоновку секций. Точки приёмки, окраска, масса и новогодние дежурства придуманы для игры.
+The [map guide](docs/mapping.md) covers the inputs. tools/infill.py adds streets and paths in the uncompressed area. It skips known post-1999 additions, private access, bridges, tunnels, area features and duplicate lines. Most features lack reliable construction dates.
 
-`node tests/city.cjs` проезжает оба городских круга без перестановки машины между остановками. `node tools/build.cjs --test && node tests/gazelle.cjs` проверяет интерфейс в Chromium с перестановкой машины на площадки.
+- tools/lanes.js joins road fragments, chooses a façade entrance and searches for straight or bent approaches. Later passes can reuse earlier paths. tools/gardens.js leaves gate openings. architecture.js and sectors.js choose building types, floors, roofs and materials.
+- tools/roadworks.js samples shoulders 8.6 m from the centreline. It rejects nearly parallel roads and occupied yards, then cuts kerbs and outlines entrances. Sovetsk junctions use shared central polygons. Mikytai fork triangles join metre-spaced samples. The bridge, checkpoints and difficult Pagėgiai joins have local adjustments.
+- tools/sectors.js assigns the results to sectors. src/city-roads.js lowers ramp ends using the same triangles as the terrain. src/district.js assembles entrances and fences. Rebuild after changing source data.
 
-## Карта в 1.14.4
+## Map validation
 
-Карта собирается локально. Для обычной сборки достаточно файлов из архива, Node.js и зависимостей проекта. Сеть грузового GPS задают `src/network.js` и `src/sovetsk.js`. Улицы, соединённые одним узлом, получают общее покрытие. Визуальные проезды, тротуары и дорожки не расширяют область движения грузовика.
+`npm run map:check` writes map-report.json and fails on errors. It checks graph and local street connectivity, edge costs, grades above 10%, degenerate or inverted junction triangles and overlapping cuts. Façade and straight yard checks sample at intervals of at most 0.5 m. Three samples along the outer ramp edge flag height differences over 1.6 m. These are thresholds for finding outliers on this map.
 
-### Данные
+The access count means a path connects a façade to a street or shared trail. Many paths are pedestrian only. Visual intersections still need review. Use tests/map-audit.cjs for negative cases and journey.cjs, dairy-drive.cjs and city.cjs for physics and deliveries.
 
-Сохранены снимки осей и контуров в route.json, dairy.json и sovetsk.json. Скрипты extract.py, dairy.py и sovetsk_blocks.py задают преобразование координат. Новый `tools/infill.py` дополняет несжатую часть карты местными улицами и дорожками. Он пропускает известные поздние объекты, частные пути, мосты, тоннели, площадные объекты и точные дубли линий. Команда `python3 tools/infill.py map-input/osm.xml` пишет результат в map-output/infill.json. Оригинальные XML и высотная плитка не нужны игре. © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright). Геометрия упрощена, даты большинства объектов неизвестны. Вариант на 1 января 2000 года условный.
+Run `node tools/build.cjs --test` then `node tests/remaster.cjs views`. The output contains 14 images and render.json. Calls and triangles are measured with the normal camera before switching to overhead views. Measure player FPS separately with F8.
 
-### Генерация
+## Additional visual references
 
-- `tools/lanes.js` соединяет фрагменты дорог, выбирает вход на стене и ищет прямой или ломаный подход. На следующих проходах используются уже проложенные тропы. `tools/gardens.js` оставляет разрывы у калиток. Тип застройки, этажность, крыши и материалы задаются в architecture.js и sectors.js.
-- `tools/roadworks.js` просматривает обочины на расстоянии 8,6 м от оси. Отбрасываются почти параллельные дороги и въезды в занятые дворы. Для оставшихся рассчитываются разрывы бордюров и границы съездов. Общие узлы улиц Советска получают центральный многоугольник. У Mikytai треугольники развилки примыкают к метровым отсчётам основной дороги. КПП, мост и сложные стыки Pagėgiai доработаны отдельно.
-- `tools/sectors.js` распределяет результаты по секторам. В `src/city-roads.js` концы съездов опускаются под поверхность по тем же треугольникам, что и у рельефа. Входы и ограждения собираются в `src/district.js`. Меняйте исходные данные и пересобирайте, не правьте файлы dist.
-
-### Проверка
-
-`npm run map:check` пишет map-report.json и завершает работу с ошибкой при обнаружении проблемы. Проверяются связность графа и местных улиц, стоимость рёбер, уклоны выше 10%, вырожденные или перевёрнутые треугольники перекрёстков и наложения соседних срезов. Для фасадов и прямых подъездов к площадкам шаг проверки не больше полуметра. Перепад на внешнем краю съезда проверяется в трёх точках с порогом 1,6 м. Пороги служат для поиска выбросов в этой игровой карте.
-
-Поле access означает, что генератор нашёл путь от фасада к улице или общей дорожке. Это не число предприятий. Проверка не гарантирует отсутствия любых визуальных пересечений или проезда по каждой дворовой тропе. Негативные примеры проверяет `node tests/map-audit.cjs`. Физику и задания проверяют journey.cjs, dairy-drive.cjs и city.cjs.
-
-Для контрольных кадров выполните `node tools/build.cjs --test`, затем `node tests/remaster.cjs views`. В views сохраняются 14 кадров и render.json. Вызовы и треугольники измеряются в штатной камере до переключения на верхний ракурс. Эти числа не измеряют FPS на компьютере игрока.
+The [Pagėgiai post office](https://www.info.lt/imones/Pag%C4%97gi%C5%B3-pa%C5%A1tas/2059480) at Vilniaus g. 26 informed the starting location. The project also consulted [Tilsit photographs](https://www.kuzmitch.ru/tilsit/go/tilsit-17.html), [a bridge illustration](https://cbr.ru/cash_circulation/memorable_coins/coins_base/ShowCoins/?cat_num=5111-0362), [Sovetsk photographs](https://www.gw2ru.com/education/238448-sovetsk-in-3-russian-words) and [Lithuanian road regulations](https://www.e-tar.lt/rs/legalact/TAR.6843273ED80A/). These links document design research. No rights to the linked material are implied.

@@ -24,9 +24,10 @@ const compiled = es.buildSync({
   bundle: true,
   platform: 'node',
   write: false,
-}).outputFiles[0].text;
+  metafile: true,
+});
 const baker = {};
-new Function('module', 'require', compiled)(baker, require);
+new Function('module', 'require', compiled.outputFiles[0].text)(baker, require);
 const regions = baker.exports.bake();
 const { lines, connected } = baker.exports.districts;
 console.log(lines.length, 'local ways and paths,', connected, 'buildings with access');
@@ -60,12 +61,27 @@ for (const name of ['LICENSE', 'THIRD_PARTY.md']) {
   write(name, fs.readFileSync(name));
 }
 write('README.txt', fs.readFileSync('PLAY.txt', 'utf8').replaceAll('{{VERSION}}', version));
-es.buildSync({
+const game = es.buildSync({
   entryPoints: ['src/start.js'],
+  metafile: true,
   bundle: true,
   minify: !test,
   charset: 'utf8',
   outfile: out + '/game.js',
   define: { __MANIFEST__: JSON.stringify(manifest), __TEST__: String(test) },
 });
+// Include geographic edits embedded in modules as well as the six JSON inputs.
+// Use the actual build graph so local experiments never enter this directory.
+if (!test) {
+  const sources = new Set([
+    'assets/ODbL.txt',
+    ...Object.keys(compiled.metafile.inputs),
+    ...Object.keys(game.metafile.inputs),
+  ]);
+  for (const file of sources) {
+    if (/^(assets|src|tools)\/[^/]+\.(js|json|txt)$/.test(file)) {
+      write('map-source/' + file, fs.readFileSync(file));
+    }
+  }
+}
 console.log(version, regions.length, 'sectors,', manifest.textures.length, 'texture packages');

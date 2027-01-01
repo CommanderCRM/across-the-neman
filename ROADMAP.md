@@ -1,95 +1,89 @@
-# Через Неман · План развития после 1.14.5
+# Across the Neman roadmap
 
-**Следующая цель — рабочее место водителя в 1.15.0.** В игре четыре рейса и десять предприятий.
+**Next milestone: the driver's workplace in 1.15.0**, starting with the Mercedes-Benz 814 E. Later milestones describe the intended order of work. Scope can change as we test new routes.
 
-## Что уже есть
+## Current release
 
-- Действие происходит 1 января 2000 года. В Литве используются оригинальные названия, в России — русские.
-- Четыре самостоятельных рейса. ГАЗ-3302 доставляет хлеб в три магазина Советска и возвращает тару. ГАЗ-2705 развозит почту по Советску. Mercedes-Benz 814 E возит почту между Pagėgiai и Советском с возможностью обратной доставки. ГАЗ-53 забирает молоко в Pagėgiai и едет через Mikytai и Lumpėnai в Vilkyškiai.
-- Есть стартовая диспетчерская, полноэкранная карта с выбором города и предприятия, GPS, заезды к точкам обслуживания, свободное движение в пределах дорог и обочин.
-- Зимний ландшафт, дорожные знаки, фасады и часть придорожных деталей уже обновлены. В 1.13.0 появился новый кузов и шасси почтового Mercedes. В 1.13.1–1.13.3 добавлены дорожные звуки и синтез обоих моторов с учётом оборотов, передачи и нагрузки.
-- Игра работает из распакованного ZIP без сервера. Уже есть потоковая загрузка секторов, уровни детализации, настройки графики, счётчик FPS, копирование координат и отчёт о проезде.
+On 1 January 2000, four trucks serve ten businesses. Lithuanian and Russian locations retain their local spellings in the game. Dispatch supports four jobs and free driving. Choose a town and a business on the full map, follow GPS directions, then manoeuvre into the service yard. Roads and shoulders allow free steering.
 
-## 1.14.0 · Советск и дорожное окружение
+The winter landscape includes regional signs and façades. The Mercedes gained a revised chassis and body in 1.13.0. Versions 1.13.1–1.13.3 added road audio and engine synthesis driven by RPM, gear and load. Offline ZIPs include sector streaming, multiple levels of detail, graphics settings, an FPS display, point selection and performance recording.
 
-**Результат первой очереди.** В 1.14.0 в диспетчерской была свободная поездка от почты на Mercedes-Benz 814 E. Около 2,85 км боковых улиц в городской сети, включая заменённые тупики. Круг через два условных двора занимает около 1,61 км. Точная организация движения на начало 2000 года остаётся открытым вопросом. В центре использованы решётки и люки. Канавы и трубы оставлены для загородных дорог.
+## Completed milestones
 
-### Исходный план проверки
+### 1.14.0 — Sovetsk
 
-1. **Подготовить городские рейсы.** Отделить машину, груз, места и последовательность остановок от переключателя почта/молоко и порядка четырёх точек в коде. Перенести оба действующих рейса на эту схему, сохранив погрузку, обратную доставку и поведение GPS. Провести отдельную проверку до добавления новых улиц.
-2. **Сверить карту.** Начать с почты, подъезда от моста и кварталов вокруг Победы. Проверить по картам и фотографиям эпохи улицы Талаха, Гагарина, Баумана и Гончарова, направления движения, ограничения и дворовые заезды. Современная карта служит основой для сверки. Отмечать условные предприятия и реконструированные проезды.
-3. **Собрать замкнутый маршрут.** Соединить новые улицы с существующей сетью. Выбрать два адреса с разными манёврами разгрузки. Согласовать поверхность, дорожный граф, навигацию и коллизии. Проверить поворот из узкой улицы, выезд задним ходом и объезд пропущенного поворота.
-4. **Оформить кварталы.** Довоенные фасады, пятиэтажки, гаражи, дворы, служебные входы, тротуары и парковки. Доработать ограждения, заборы, столбы и провода, снег у бордюров, люки, решётки, канавы и водопропускные трубы по месту.
-5. **Проверить подгрузку.** Расширить покрытие через terrainCoverage.districts, отдельно подготовить высоты, здания и улицы. Измерить нагрузку у моста, в центре и на границе секторов. Сравнить с 1.13.3 на том же устройстве и при тех же настройках.
+The first city pass added about 2.85 km of side streets including replacements for dead ends. A 1.61 km circuit links two fictional service yards. Free driving initially started at the post office in the Mercedes. The centre uses drains and manholes. Ditches and culverts belong on rural sections. Historical traffic rules remain uncertain.
 
-**Готово, когда** от почты можно доехать к каждому двору и вернуться по другой улице. GPS перестраивает маршрут, не ведёт на тротуар, через дом или закрытый двор. Заборы, сугробы и разметка не перекрывают въезды. Оба старых рейса проходимы.
+The original city checklist remains useful for future expansions.
 
-**Следующая очередь карты.** После проверки центра расширяться дальше по Комсомольской и Школьной к вокзалу. Прежний ориентир 3 × 3 км и 20–30 км улиц относится ко всему расширению. Измерять длину уникальных проезжих улиц отдельно от расстояния GPS с учётом сжатия карты.
+1. Separate vehicles, cargo, places and stop order. Check loading, return mail and GPS on existing jobs before expanding the network.
+2. Compare the bridge approach, post office and Pobedy, Talakha, Gagarina, Baumana and Goncharova streets against maps and period photos. Mark fictional depots and reconstructed access roads.
+3. Build a circuit with two different unloading manoeuvres. Match surface, graph, navigation and collisions. Test tight turns, reversing and rerouting.
+4. Mix pre-war façades, five-storey blocks, garages and yards. Place footways, parking, gates, cables, snowbanks and drains where they fit.
+5. Extend terrainCoverage.districts, elevations, buildings and streets. Compare bridge, centre and sector-boundary loads on the same hardware and settings.
+6. Recheck both intercity jobs, yard access, navigation and streaming after a return visit.
 
-## 1.14.1 · Свободная поездка
+### 1.14.1 — Free driving
 
-Заменили «03 Советск» свободным выбором машины и места старта. Оба грузовика могут выехать с любой из шести площадок. Почтовый и молочный рейсы запускаются отдельно. Дворы Советска остаются на карте и доступны для навигации.
+The dedicated Sovetsk scenario gave way to independent truck and starting location choices. Both original vehicles could start from all six sites. The city yards remained available on the map.
 
-## 1.14.2 · ГАЗ-2705 и первая городская развозка
+### 1.14.2 — GAZ-2705 and city mail
 
-Выпущено. Диспетчерская связывает четыре поля заказа. ГАЗель доступна в свободной поездке и на городском круге с двумя разгрузками. Ниже сохранены исходные критерии.
+Four linked fields select a fixed job. The late-1990s panel van has its own sound, dimensions and handling. Load ten bags, make two drops and return to the shared post office. Each stop updates the remaining load and GPS. The route can start independently of the Mercedes job. Test starting, reversing, coasting, engine load, stop order and wrong-yard handling.
 
-- Цельнометаллическая ГАЗель конца 1990-х. До моделирования сверить базу, свесы, колею, колёса, фары, решётку и двери по одному конкретному исполнению. Параметры модели, рулевого управления и коллизий должны совпадать.
-- Свой звуковой профиль по двигателю выбранной модификации. Проверить трогание, задний ход, сброс газа и работу под нагрузкой.
-- Третий заказ в диспетчерской. Почта → два пункта → почта. На каждой остановке водитель подъезжает к служебному входу, останавливается и подтверждает операцию. После частичной разгрузки меняются остаток груза и цель GPS. Финиш после возврата.
-- Общий двор связывает рейсы Mercedes и ГАЗели по сюжету. Для старта ГАЗели не требуется завершать международный рейс.
+### 1.14.3 — Bread deliveries
 
-**Готово, когда** весь круг проходится с клавиатуры и экранных кнопок. Повторное нажатие разгрузки не списывает груз дважды, чужой двор не засчитывается. Смена всех трёх машин корректно меняет модель, звук, камеру, приборы и задачу.
+The GAZ-3302 exchanges 48 trays at three shops before returning to the bakery. Shared definitions now describe loads, depots and orders.
 
-## 1.14.3 · Хлебный рейс и система перевозок
+### 1.14.4 — Map tools and remaster
 
-Выпущено. ГАЗ-3302, четыре площадки, обмен 48 лотков, общие описания грузов, предприятий и заказов.
+The combined map update covered Pagėgiai, Mikytai, Panemunė, Lumpėnai, Vilkyškiai and Sovetsk. It introduced junction surfaces, flared entrances, paths to buildings and an automated map audit. The bridge gained reflectors and drainage. Both checkpoints gained inspection aprons.
 
-## 1.14.4 · Инструменты и обновление карты
+### 1.14.5 — Source distribution
 
-Выпущено одной версией вместе с работами, запланированными на 1.14.5. В сборку включены стыки улиц, съезды и привязка подходов к входам. Проверка карты запускается через `npm run map:check`.
+Local builds, import documentation, software licensing and asset notices. The playable ZIP includes a machine-readable copy of the map.
 
-Обновлены Pagėgiai, Mikytai, Panemunė, Lumpėnai, Vilkyškiai и Советск. На мосту появились отражатели и водоотводы, у обоих КПП — площадки досмотра. Список грузовых маршрутов сохранён.
+## Planned milestones
 
-## 1.14.5 · Подготовка исходников
+### 1.15 — Vehicles and handling
 
-Локальная сборка, документация инструментов, лицензия кода и перечень источников ресурсов.
+- **1.15.0 — Cab.** Build a three-dimensional Mercedes cab with instruments, reversing mirrors, lights, wipers and suspension. Add mirror quality settings. Reuse shared systems for the GAZ-53 and GAZelle with separate seating positions and dashboards.
+- **1.15.1 — Traffic.** Test lanes, priority, spacing, stopping and collisions at one urban junction. Expand to the town and highway in small batches. Candidates include the Passat B3/B4, Audi 80, Kadett, W124, VAZ-2106/2109/21099, Volga, KamAZ, MAZ and Ikarus. Check proportions and distant meshes.
+- **1.15.2 — Grip and sound.** Distinguish wet pavement, snow and shoulders. Check stopping distance, roll and tanker inertia. Drive tyre squeal from wheel slip. Add passing vehicles, bridge joints and yard acoustics. Keep shoulder recovery possible.
+- **1.15.3 — Suspension.** Tune body roll and response to uneven surfaces.
 
-## 1.15 · Машины и движение
+### 1.16 — New Year's morning and world scale
 
-- **1.15.0 · Рабочее место водителя.** Начать с Mercedes. Объёмная кабина, приборы, обзор через зеркала при сдаче назад, работа света, дворников и подвески. Затем перенести общие механизмы на ГАЗ-53 и ГАЗель с индивидуальной посадкой и панелями. Предусмотреть настройки качества зеркал.
-- **1.15.1 · Трафик.** Сначала проверить на одном городском перекрёстке полосы, приоритеты, дистанцию, остановку перед игроком и столкновения. Затем расширить движение на город и трассу. Возможные модели эпохи — Passat B3/B4, Audi 80, Kadett, W124, ВАЗ-2106/2109/21099, Волга, КамАЗ, МАЗ, Икарус. Вводить небольшими партиями с проверкой пропорций и дальних моделей.
-- **1.15.2 · Сцепление и звук.** Различить мокрый асфальт, снег и обочину. Проверить тормозной путь, крен и инерцию полной цистерны. Привязать шум скольжения к фактическому проскальзыванию. Добавить звуки встречных машин, швы моста и акустику дворов. Сохранить возможность вернуться с обочины.
+- **1.16.0.** Add light holiday traffic, frost on vehicles, exhaust, chimney smoke, window decorations, fireworks debris and late-1990s advertising. Check both countries by day and night, in fog and snow. Give each working business a plausible holiday receiving arrangement.
+- **1.16.1.** Refine materials, light and vegetation.
+- **1.16.2.** Stream regions with shared navigation, prefetching and memory release.
+- **1.16.3.** Test long journeys, frame pacing and sustained load.
 
-- **1.15.3 · Подвеска.** Отработать крены кузова и неровности.
+### 1.17 — Dispatch and shifts
 
-## 1.16.0 · Утро 1 января 2000 года
+Filter jobs by town, cargo, truck, distance and stop count. Keep independent depot starts. In 1.17.1, save progress locally, add a shift reset and optionally link intercity and local mail. Keep every job immediately available. Test reloads, unavailable storage and migration from earlier versions.
 
-Редкое движение, иней на машинах, выхлоп, дым из труб, украшения окон, следы фейерверков, вывески и реклама конца 1990-х. Проверить обе стороны границы днём, ночью, в тумане и снегопаде. Для каждого работающего в праздник предприятия предусмотреть правдоподобный способ приёмки.
+### 1.18–1.24 — Around the Curonian Lagoon
 
-## 1.16.1–1.16.3 · Масштабирование
+| Version | Proposed area |
+| --- | --- |
+| 1.18 | Neman |
+| 1.19 | Šilutė |
+| 1.20 | Slavsk and Bolshakovo |
+| 1.21 | Polessk and Guryevsk |
+| 1.22 | Zelenogradsk |
+| 1.23 | Klaipėda |
+| 1.24 | Curonian Spit and ferry |
 
-1.16.1 — материалы, свет и растительность. 1.16.2 — региональная загрузка с общей навигацией, предзагрузкой и освобождением памяти. 1.16.3 — длительные проезды, FPS и нагрузочные проверки.
+Kaliningrad and Kaunas are beyond the first regional expansion.
 
-## 1.17.0 · Диспетчерская
+### 2.0 — Readiness
 
-Выбор заказа по городу, грузу, машине, длине и числу остановок. Свободный выезд из выбранного депо.
+Drive every job in each supported direction. Test vehicle changes, navigation, saves, sound, long trips with city reloads, offline ZIP startup and source builds. Choose further areas according to the new jobs they enable.
 
-## 1.17.1 · Смена и статистика
+## Release checks
 
-Локальное сохранение прогресса и отдельный сброс смены. По желанию игрока связать международную почту и городскую развозку в одну смену. Оставить быстрый старт любого рейса. Проверить восстановление после перезапуска, работу без доступного хранилища и переход со старой версии.
-
-## 1.18–1.24 · Кольцо вокруг Куршского залива
-
-1.18 — Неман. 1.19 — Šilutė. 1.20 — Славск и Большаково. 1.21 — Полесск и Гурьевск. 1.22 — Зеленоградск. 1.23 — Klaipėda. 1.24 — Куршская коса и паром. Калининград и Kaunas остаются за пределами первого региона.
-
-## 2.0 · Критерии готовности
-
-Окончательный состав открыт. Перед выпуском провести все рейсы в обе стороны, где это предусмотрено заказом. Проверить смену транспорта, карту, сохранения и звук, длительную поездку с повторной подгрузкой города, запуск распакованного ZIP без сети и пересборку из исходников. Дальнейшее расширение территории выбирать по тому, какие новые перевозки оно открывает.
-
-## Проверки для каждого релиза
-
-- Сохранить офлайн-запуск, отдельный архив исходников и инструкции. Не добавлять внешнюю загрузку ресурсов во время игры.
-- Проверять старые маршруты и новый сценарий. Сохранять контрольные кадры выезда из Pagėgiai у отметок s≈428, 492 и 540, поймы, обоих КПП, моста, почты и молочного маршрута.
-- Для графики сравнивать отчёты F8 на одинаковом маршруте, в одинаковых погоде, камере и разрешении. Сверять медиану и p95 времени кадра, 1% low, паузы длиннее 50 мс и загрузку секторов. Цель — стабильные 60 FPS на согласованном профиле. Учитывать энергосбережение браузера и частоту дисплея.
-- Автотесты Chromium и ручные проверки в Safari и Яндекс Браузере отмечать отдельно. Для новых данных и ресурсов фиксировать происхождение, лицензию и художественные допущения.
+- Preserve offline startup, separate source archives and instructions. Avoid runtime downloads.
+- Exercise existing routes and the new scenario. Compare views near Pagėgiai at s≈428, 492 and 540, the floodplain, both checkpoints, bridge, post office and milk route.
+- Compare F8 reports using the same route, weather, camera and resolution. Track median and p95 frame time, 1% lows, pauses over 50 ms and sector loading. Aim for steady 60 FPS on the agreed profile. Record browser power saving and display refresh.
+- Report automated Chromium tests separately from manual Safari and Yandex Browser checks. Record provenance, licensing and artistic assumptions for new assets.

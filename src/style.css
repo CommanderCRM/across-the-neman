@@ -271,6 +271,9 @@ a {
     max-width: 52vw;
   }
   #lic {
+    max-width: 100vw;
+    white-space: normal;
+    text-align: center;
     font-size: 8px;
   }
 }

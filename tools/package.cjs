@@ -21,6 +21,7 @@ archive('', path.join(root, 'dist'), [
   'style.css',
   'assets',
   'README.txt',
+  'map-source',
   'THREE-LICENSE.txt',
   'LICENSE',
   'THIRD_PARTY.md',
