@@ -1,12 +1,18 @@
 # Across the Neman
 
-A winter trucking simulator for the browser. Start your shift on 1 January 2000, collect mail in Pagėgiai, haul milk through Lumpėnai or deliver bread along the snowy streets of Sovetsk. Choose **English** or **Русский** at the top right of dispatch or in the pause menu. The [player guide](PLAY.txt) explains the controls and routes in English.
+An open-source, browser-based trucking simulator set in the Baltic region at the turn of the millennium. Built with Three.js and real-world geographic data.
+
+Your shift starts on **1 January 2000**. Pick up mail in Pagėgiai and cross the Neman into Sovetsk, haul milk through Lumpėnai or deliver bread along snowy city streets. At each stop, pull into the service yard and line up with the loading bay.
+
+The roads and buildings draw on OpenStreetMap, with elevations from Mapzen Terrain Tiles. Some rural stretches are compressed to keep trips short. The [mapping tools](docs/mapping.md) are included so you can edit the road network and rebuild the scenery.
 
 ![A Mercedes-Benz 814 E at the loading bay of the Pagėgiai post office](docs/pagegiai.png)
 
 ## Play offline
 
-Extract the entire game ZIP and open **index.html** in a browser with WebGL 2. Keep the assets folder next to the HTML file. If you see package.json and src/ instead, follow the build instructions below.
+Download the game ZIP from the [latest release](https://github.com/CommanderCRM/across-the-neman/releases/latest), extract the entire folder and open **index.html** in a browser with WebGL 2. Keep the assets folder next to the HTML file. If you see package.json and src/ instead, follow the build instructions below.
+
+Choose **English** or **Русский** at the top right of dispatch or in the pause menu. The [player guide](PLAY.txt) explains the controls and routes in English.
 
 | Vehicle | Job |
 | --- | --- |
