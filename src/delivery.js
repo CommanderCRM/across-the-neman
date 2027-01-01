@@ -1,3 +1,4 @@
+import { tr } from './language.js';
 import { quantityLabel } from './cargo.js';
 import { farm, east, offices as postOffices, stops as offices, localXY } from './network.js';
 
@@ -8,7 +9,7 @@ import { destination, remaining, selectTarget } from './routing.js';
 let cargo = -1;
 let count = 0;
 let service = -1;
-let notice = '';
+let notice;
 let until = 0;
 
 export let bags = 0;
@@ -51,13 +52,14 @@ function interact(time, paused) {
   selectTarget(reverse ? other : (itinerary[stage] ?? -1), offices[i]);
   if (repeat) {
     const milk = freight === 'milk';
-    notice = complete
-      ? (milk ? 'Молоко принято · 3 000 л' : 'Доставлено · ' + offices[i].street) +
-        ' · Рейсов ' +
-        count
-      : milk
-        ? 'Цистерна заполнена · 3 000 л · выезд налево'
-        : 'Почта принята · ' + offices[other].name;
+    notice = () =>
+      complete
+        ? (milk ? tr('Молоко принято · 3 000 л') : tr('Доставлено · ') + tr(offices[i].street)) +
+          tr(' · Рейсов ') +
+          count
+        : milk
+          ? tr('Цистерна заполнена · 3 000 л · выезд налево')
+          : tr('Почта принята · ') + tr(offices[other].name);
     until = time + (milk ? 5 : 4);
   }
 }
@@ -74,55 +76,55 @@ function status(time) {
     const balance = quantityLabel(type, inventory[type] ?? 0);
     $('action').hidden = !here || Math.abs(v) > 0.12;
     $('job').textContent = !step
-      ? 'Доставлено · ' +
+      ? tr('Доставлено · ') +
         quantityLabel(type, total) +
-        (inventory.empty === 0 ? ' · тара сдана' : '')
+        (inventory.empty === 0 ? tr(' · тара сдана') : '')
       : !stage
-        ? activeJob.model + ' · погрузка'
+        ? tr(activeJob.model) + tr(' · погрузка')
         : !inventory[type]
-          ? 'Возврат · ' + (empty ? 'тара ' + empty + ' → ' : '') + next.street
-          : balance + (empty ? ' · тара ' + empty : '') + ' → ' + next.company;
+          ? tr('Возврат · ') + (empty ? tr('тара ') + empty + ' → ' : '') + tr(next.street)
+          : balance + (empty ? tr(' · тара ') + empty : '') + ' → ' + tr(next.company);
     if (blocked) {
-      return 'Препятствие · смените направление';
+      return tr('Препятствие · смените направление');
     }
     if (!step) {
-      return 'Рейс завершён · F2 диспетчерская · R повтор';
+      return tr('Рейс завершён · F2 диспетчерская · R повтор');
     }
     if (here) {
       $('action').textContent = 'E  ' + step.action;
-      return Math.abs(v) > 0.12 ? 'Остановитесь в жёлтом боксе' : '';
+      return Math.abs(v) > 0.12 ? tr('Остановитесь в жёлтом боксе') : '';
     }
     if (service >= 0 && Math.sin(heading - offices[service].a.t) * offices[service].d > 0) {
-      return 'Выезд задним ходом · ↓';
+      return tr('Выезд задним ходом · ↓');
     }
     if (Math.hypot(truckPos.x - next.stop.x, truckPos.y - next.stop.y) < 36) {
       return next.key === 'store'
-        ? 'Склад связи · к рампе задним ходом'
-        : 'Остановитесь в жёлтом боксе · ' + next.company;
+        ? tr('Склад связи · к рампе задним ходом')
+        : tr('Остановитесь в жёлтом боксе · ') + tr(next.company);
     }
-    return next.company + ' · ' + next.street;
+    return tr(next.company) + ' · ' + tr(next.street);
   }
   if (!activeJob.freight) {
     $('action').hidden = true;
-    $('job').textContent = activeJob.model + ' · без груза';
+    $('job').textContent = tr(activeJob.model) + tr(' · без груза');
     if (blocked) {
-      return 'Препятствие · смените направление';
+      return tr('Препятствие · смените направление');
     }
     if (destination < 0) {
-      return 'M · выберите место на карте';
+      return tr('M · выберите место на карте');
     }
     if (service === destination) {
       return Math.abs(v) > 0.12
-        ? 'Остановитесь в жёлтом боксе'
-        : 'Прибыли · ' + offices[service].company;
+        ? tr('Остановитесь в жёлтом боксе')
+        : tr('Прибыли · ') + tr(offices[service].company);
     }
     const goal = offices[destination];
     if (goal.depth && remaining < 50) {
       return goal.key === 'store'
-        ? 'Склад · сдайте назад к рампе'
-        : goal.company + ' · въезд передом во двор';
+        ? tr('Склад · сдайте назад к рампе')
+        : tr(goal.company) + tr(' · въезд передом во двор');
     }
-    return 'GPS · ' + goal.company;
+    return 'GPS · ' + tr(goal.company);
   }
   if (!activeJob.itinerary.includes(service)) {
     service = -1;
@@ -133,34 +135,34 @@ function status(time) {
     $('action').hidden = !here || Math.abs(v) > 0.12;
     $('action').textContent = 'E  ' + activeJob.steps[stage].action;
     $('job').textContent =
-      cargo < 0 ? 'ГАЗ-53 · Пусто · Рейсов ' + count : 'ГАЗ-53 · 3 000 л → Vilkyškiai';
+      cargo < 0 ? tr('ГАЗ-53 · Пусто · Рейсов ') + count : tr('ГАЗ-53 · 3 000 л → Vilkyškiai');
     if (blocked) {
-      return 'Препятствие · смените направление';
+      return tr('Препятствие · смените направление');
     }
     if (time < until) {
-      return notice;
+      return notice();
     }
     if (here) {
-      return Math.abs(v) > 0.12 ? 'Остановитесь в жёлтом боксе' : '';
+      return Math.abs(v) > 0.12 ? tr('Остановитесь в жёлтом боксе') : '';
     }
     if (service >= 0) {
       return Math.sin(heading - offices[service].a.t) * offices[service].d > 0
-        ? 'Выезд задним ходом · ↓'
-        : 'Выезд на дорогу · ↑';
+        ? tr('Выезд задним ходом · ↓')
+        : tr('Выезд на дорогу · ↑');
     }
     if (cargo === start) {
       const [side, along] = localXY(farm[0], truckPos);
       if (side < -2 && side > -46 && Math.abs(along) < 10) {
-        return '← На дорогу 141 · Vilkyškiai';
+        return tr('← На дорогу 141 · Vilkyškiai');
       }
       if (Math.hypot(truckPos.x - east[0].x, truckPos.y - east[0].y) < 65) {
-        return '↑ Прямо · Vilkyškiai';
+        return tr('↑ Прямо · Vilkyškiai');
       }
     }
     const o = offices[target];
     const [u, z] = localXY(o.a, truckPos);
     if (Math.abs(z) < 40 && Math.abs(u) < 25) {
-      return 'Заедьте в жёлтый бокс у трубы';
+      return tr('Заедьте в жёлтый бокс у трубы');
     }
     return '';
   }
@@ -169,33 +171,33 @@ function status(time) {
   $('action').textContent = 'E  ' + activeJob.steps[stage].action;
   $('job').textContent =
     cargo < 0
-      ? 'Без груза · Рейсов ' + count
-      : 'Груз → ' + offices[cargo === start ? end : start].name;
+      ? tr('Без груза · Рейсов ') + count
+      : tr('Груз → ') + tr(offices[cargo === start ? end : start].name);
   if (blocked) {
-    return 'Препятствие · смените направление';
+    return tr('Препятствие · смените направление');
   }
   if (time < until) {
-    return notice;
+    return notice();
   }
   if (
     service >= 0 &&
     cargo === service &&
     Math.sin(heading - offices[service].a.t) * offices[service].d > 0
   ) {
-    return 'Выезд задним ходом · ↓';
+    return tr('Выезд задним ходом · ↓');
   }
   if (service >= 0 && cargo !== service) {
-    return Math.abs(v) > 0.12 ? 'Остановитесь в жёлтом боксе' : '';
+    return Math.abs(v) > 0.12 ? tr('Остановитесь в жёлтом боксе') : '';
   }
   if (service >= 0) {
     return Math.sin(heading - offices[service].a.t) * offices[service].d > 0
-      ? 'Выезд задним ходом · ↓'
-      : 'Выезд на улицу · ↑ затем →';
+      ? tr('Выезд задним ходом · ↓')
+      : tr('Выезд на улицу · ↑ затем →');
   }
   for (const o of postOffices) {
     const [u, z] = localXY(o.a, truckPos);
     if (Math.abs(z) < 21 && u * o.d > 1) {
-      return 'Заезжайте в жёлтый бокс перпендикулярно улице';
+      return tr('Заезжайте в жёлтый бокс перпендикулярно улице');
     }
   }
   return '';

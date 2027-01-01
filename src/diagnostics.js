@@ -1,3 +1,4 @@
+import { onLanguageChange, tr } from './language.js';
 import { graphics } from './graphics.js';
 import * as T from 'three';
 import { $, scene, cam, ren, dome, draw, quality, scale } from './engine.js';
@@ -28,7 +29,7 @@ function resetMeter() {
 
 function enable(on) {
   fps.hidden = !on;
-  toggle.textContent = 'Счётчик FPS · ' + (on ? 'вкл' : 'выкл') + '　F3';
+  toggle.textContent = tr('Счётчик FPS · ') + (on ? tr('вкл') : tr('выкл')) + '　F3';
   toggle.setAttribute('aria-pressed', String(on));
   fps.textContent = '— FPS';
   resetMeter();
@@ -39,6 +40,11 @@ try {
 } catch {
   enable(false);
 }
+onLanguageChange(() => {
+  enable(!fps.hidden);
+  pick.textContent = tr('⌖ Точка');
+});
+pick.textContent = tr('⌖ Точка');
 toggle.onclick = () => {
   enable(fps.hidden);
   try {
@@ -71,18 +77,18 @@ export function meter(t, paused, limit) {
     const ms = (t - since) / frames;
     const { calls, triangles } = ren.info.render;
     fps.textContent = [
-      (1000 / ms).toFixed(1) + ' FPS · ' + ms.toFixed(1) + ' мс',
+      (1000 / ms).toFixed(1) + ' FPS · ' + ms.toFixed(1) + tr(' мс'),
       '1% low ' +
         (times.length >= 100 ? lowFPS(times).toFixed(1) : '—') +
         ' · ' +
         Math.round(scale * 100) +
         '%',
-      calls + ' выз. · ' + Math.round(triangles / 1000) + ' тыс. тр.',
+      calls + tr(' выз. · ') + Math.round(triangles / 1000) + tr(' тыс. тр.'),
       ren.domElement.width +
         '×' +
         ren.domElement.height +
         ' · ' +
-        (graphics.aa === 'off' ? 'без AA' : graphics.aa),
+        (graphics.aa === 'off' ? tr('без AA') : graphics.aa),
     ].join('\n');
     frames = 0;
     since = t;
@@ -131,19 +137,19 @@ function report(p) {
   const coords = (x, y, h) => 'x=' + fmt(x) + ' y=' + fmt(y) + ' h=' + fmt(h);
   const mode = ['period', 'snow'].map((id) => $(id).textContent.split('　')[0]).join(' · ');
   return [
-    'Неман ' + version,
-    'Точка ' + coords(p.x, -p.z, p.y),
-    road ? 's≈' + road.s : 'вне трассы',
-    'Грузовик ' +
+    tr('Неман ') + version,
+    tr('Точка ') + coords(p.x, -p.z, p.y),
+    road ? 's≈' + road.s : tr('вне трассы'),
+    tr('Грузовик ') +
       coords(truckPos.x, truckPos.y, truckPos.h) +
       ' s=' +
       fmt(s) +
       ' heading=' +
       heading.toFixed(4),
-    'Камера ' + coords(cam.position.x, -cam.position.z, cam.position.y),
+    tr('Камера ') + coords(cam.position.x, -cam.position.z, cam.position.y),
     mode,
-    quality ? 'высокая' : 'лёгкая',
-    'дальность ' + Math.round(cam.far) + ' м',
+    quality ? tr('высокая') : tr('лёгкая'),
+    tr('дальность ') + Math.round(cam.far) + tr(' м'),
     fps.hidden ? '' : fps.textContent.replaceAll('\n', ' · '),
   ]
     .filter(Boolean)
@@ -154,7 +160,7 @@ function clear() {
   generation++;
   field.hidden = marker.hidden = $('copyAgain').hidden = true;
   field.value = '';
-  note.textContent = 'Пауза · Нажмите на объект, чтобы скопировать координаты';
+  note.textContent = tr('Пауза · Нажмите на объект, чтобы скопировать координаты');
 }
 
 async function copy() {
@@ -180,8 +186,8 @@ async function copy() {
     return;
   }
   note.textContent = ok
-    ? 'Скопировано · Можно выбрать другую точку'
-    : 'Выделено · Нажмите Ctrl+C или ⌘C';
+    ? tr('Скопировано · Можно выбрать другую точку')
+    : tr('Выделено · Нажмите Ctrl+C или ⌘C');
   if (ok) {
     field.blur();
   }
@@ -192,7 +198,7 @@ export function diagnostics(pause) {
     picking = !picking;
     document.body.classList.toggle('picking', picking);
     pick.setAttribute('aria-pressed', String(picking));
-    pick.textContent = picking ? 'Закрыть · Esc' : '⌖ Точка';
+    pick.textContent = picking ? tr('Закрыть · Esc') : tr('⌖ Точка');
     bar.hidden = !picking;
     bar.style.top = 'auto';
     bar.style.bottom = '10px';
@@ -211,7 +217,7 @@ export function diagnostics(pause) {
     clear();
     const p = pointAt(e);
     if (!p) {
-      note.textContent = 'Нет поверхности · Выберите объект или землю';
+      note.textContent = tr('Нет поверхности · Выберите объект или землю');
       return;
     }
     bar.style.bottom = e.clientY > innerHeight - 115 ? 'auto' : '10px';

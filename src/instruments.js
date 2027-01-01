@@ -1,3 +1,4 @@
+import { tr } from './language.js';
 import { PI } from './network.js';
 import { $ } from './engine.js';
 import { forecast, weather } from './weather.js';
@@ -79,7 +80,7 @@ function speedometer(km, m) {
   circle(14, '#080908');
   circle(11, edge);
   g.restore();
-  $('dial').setAttribute('aria-label', Math.round(km) + ' км/ч');
+  $('dial').setAttribute('aria-label', Math.round(km) + tr(' км/ч'));
 }
 
 const glass = $('cab');

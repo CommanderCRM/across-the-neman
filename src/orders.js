@@ -1,3 +1,4 @@
+import { tr } from './language.js';
 import { companies } from './companies.js';
 import { cargoTypes, quantityLabel } from './cargo.js';
 import { contracts } from './contracts.js';
@@ -43,13 +44,20 @@ export function prepareOrder(contract) {
       0,
     );
     peakKg = Math.max(peakKg, kg);
-    if (!action) {
-      const [[type, n]] = Object.entries(changes);
-      action =
-        (n > 0 ? 'Загрузить ' : Object.keys(changes).length > 1 ? 'Обменять ' : 'Выгрузить ') +
-        quantityLabel(type, Math.abs(n));
-    }
-    return { index: company.index, action, kg, inventory: { ...inventory } };
+    return {
+      index: company.index,
+      kg,
+      inventory: { ...inventory },
+      get action() {
+        if (action) {
+          return tr(action);
+        }
+        const [[type, n]] = Object.entries(changes);
+        const verb =
+          n > 0 ? 'Загрузить ' : Object.keys(changes).length > 1 ? 'Обменять ' : 'Выгрузить ';
+        return tr(verb) + quantityLabel(type, Math.abs(n));
+      },
+    };
   });
   if (steps.at(-1).kg) {
     throw new Error('Unfinished load');

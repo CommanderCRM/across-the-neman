@@ -1,3 +1,4 @@
+import { onLanguageChange, tr } from './language.js';
 const $ = (id) => document.getElementById(id);
 const defaults = (high) => ({
   resolution: high ? '80' : 'auto',
@@ -16,6 +17,10 @@ export function bindGraphics(msaa, apply) {
   if (!msaa) {
     $('aa').querySelector('[value=MSAA]').disabled = true;
   }
+  function label() {
+    $('quality').textContent = quality ? tr('Графика · высокая') : tr('Графика · лёгкая');
+  }
+  onLanguageChange(label);
   function sync() {
     for (const [id, value] of Object.entries(graphics)) {
       if (typeof value === 'boolean') {
@@ -24,7 +29,7 @@ export function bindGraphics(msaa, apply) {
         $(id).value = value;
       }
     }
-    $('quality').textContent = quality ? 'Графика · высокая' : 'Графика · лёгкая';
+    label();
     apply();
   }
   function save() {

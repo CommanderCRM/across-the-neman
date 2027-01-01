@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.6 — English interface
+
+Added Russian and English selectors in dispatch and the pause menu. Switching languages preserves the current job, load and GPS destination. Localised the map, cargo actions, settings, diagnostics and accessible control labels. Roadside signs retain local spelling.
+
 ## 1.14.5 — Source distribution
 
 - Added English documentation, the MIT software licence and a [resource inventory](THIRD_PARTY.md). Playable builds include the adapted database, source modules and attribution. Added OSRM to the on-screen credits.

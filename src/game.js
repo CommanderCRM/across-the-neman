@@ -1,3 +1,4 @@
+import { onLanguageChange, tr } from './language.js';
 import { bindPlaces } from './places.js';
 import { orders, fleet, freeDrive } from './orders.js';
 import { graphics } from './graphics.js';
@@ -108,9 +109,6 @@ winterScene();
 reset();
 const jobs = $('jobs');
 const truckChoice = $('freeTruck');
-for (const model of fleet.keys()) {
-  truckChoice.add(new Option(model, model));
-}
 const syncStart = bindPlaces($('freeTown'), $('freePlace'));
 
 function dispatch(initial = false) {
@@ -145,11 +143,14 @@ jobs.oncancel = (e) => {
   }
 };
 $('dismiss').onclick = resumeJob;
+function routeLabels() {
+  $('routeName').textContent = tr(activeJob.route);
+  $('mapJob').textContent = tr(activeJob.title);
+}
 function begin(job) {
   vehicle(job);
   showVehicle(spec);
-  $('routeName').textContent = job.route;
-  $('mapJob').textContent = job.title;
+  routeLabels();
   reset();
   enableAudio();
   resumeJob();
@@ -160,17 +161,42 @@ function syncOrder(index) {
     field.selectedIndex = index;
   }
   const job = orders[index];
-  $('orderNote').textContent = job.note;
+  $('orderNote').textContent = tr(job.note);
 }
-for (const [index, job] of orders.entries()) {
-  const start = stops[job.itinerary[0]];
-  const values = [job.model, start.name + ' · ' + start.company, job.to, job.goods];
-  fields.forEach((field, i) => field.add(new Option(values[i], index)));
+function orderLabels() {
+  const selected = fields[0].selectedIndex;
+  const model = truckChoice.value;
+  truckChoice.replaceChildren(...Array.from(fleet.keys(), (key) => new Option(tr(key), key)));
+  if (model) {
+    truckChoice.value = model;
+  }
+  for (const [index, job] of orders.entries()) {
+    const start = stops[job.itinerary[0]];
+    const values = [
+      tr(job.model),
+      tr(start.name) + ' · ' + tr(start.company),
+      tr(job.to),
+      tr(job.goods),
+    ];
+    fields.forEach((field, i) => {
+      field.options[index] = new Option(values[i], index);
+    });
+  }
+  syncOrder(Math.max(0, selected));
 }
 for (const field of fields) {
   field.onchange = () => syncOrder(field.selectedIndex);
 }
-syncOrder(0);
+orderLabels();
+routeLabels();
+onLanguageChange(() => {
+  orderLabels();
+  routeLabels();
+  capLabel();
+  $('msg').textContent = status(time);
+  gpsScreen();
+  speedometer(Math.abs(v) * 3.6, travel);
+});
 $('orderStart').onclick = () => begin(orders[fields[0].selectedIndex]);
 $('freeStart').onclick = () =>
   begin(freeDrive(truckChoice.value, stops[Number($('freePlace').value)].key));
@@ -271,8 +297,11 @@ let limit = 60;
 let due = pacer();
 let adapt = controller();
 
+function capLabel() {
+  $('limit').textContent = tr('Лимит · ') + (limit ? limit + ' FPS' : tr('без ограничений'));
+}
 function syncCap() {
-  $('limit').textContent = 'Лимит · ' + (limit ? limit + ' FPS' : 'без ограничений');
+  capLabel();
   due = pacer();
   adapt = controller();
 }
@@ -401,8 +430,8 @@ function frame(t) {
   riverPlane.material.uniforms.time.value = elapsed * 0.58;
   gpsScreen();
   speedometer(Math.abs(v) * 3.6, travel);
-  if ($('msg').innerHTML !== msg) {
-    $('msg').innerHTML = msg;
+  if ($('msg').textContent !== msg) {
+    $('msg').textContent = msg;
   }
   if (view === 3) {
     cockpit(elapsed);

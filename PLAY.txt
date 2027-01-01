@@ -1,7 +1,7 @@
 Across the Neman | {{VERSION}}
 1 January 2000
 
-Extract the entire ZIP and open index.html in a WebGL 2 browser. Keep the assets folder and companion files beside it. The game runs offline. The interface and signs use local languages. These instructions follow the controls in the Russian interface.
+Extract the entire ZIP and open index.html in a WebGL 2 browser. Keep the assets folder and companion files beside it. The game runs offline. Choose English in the top-right corner of dispatch or press Esc during a trip and use the language selector. The default is Russian. The game remembers your choice when browser storage is available. You can change languages without restarting a job. Road signs, vehicle markings and shop signs retain local spelling.
 
 GETTING STARTED
 

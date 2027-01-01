@@ -1,3 +1,4 @@
+import { onLanguageChange, tr } from './language.js';
 import { $ } from './engine.js';
 import { request } from './resources.js';
 import { spec, v, milk, steer, baseLength, loaded, shoulder, impactSpeed } from './physics.js';
@@ -22,8 +23,12 @@ try {
   /* Storage is optional on file URLs. */
 }
 
+let retry = false;
+onLanguageChange(label);
 function label() {
-  button.textContent = 'Звук · ' + (enabled ? 'вкл' : 'выкл') + '　 N';
+  button.textContent = retry
+    ? tr('Звук · повторить　 N')
+    : tr('Звук · ') + (enabled ? tr('вкл') : tr('выкл')) + '　 N';
   button.setAttribute('aria-pressed', String(enabled));
 }
 function mute() {
@@ -78,8 +83,8 @@ async function loadVehicle() {
     if (state.profile === profile) {
       enabled = false;
       mute();
+      retry = true;
       label();
-      button.textContent = 'Звук · повторить　 N';
     }
   } finally {
     if (pending === profile) {
@@ -107,8 +112,9 @@ export function enableAudio() {
       master.connect(limiter).connect(ctx.destination);
     }
     ctx.resume().catch(() => {
-      button.textContent = 'Звук · повторить　 N';
+      retry = true;
       enabled = false;
+      label();
       mute();
     });
     mute();
@@ -120,6 +126,7 @@ export function enableAudio() {
 }
 document.addEventListener('visibilitychange', mute);
 button.onclick = () => {
+  retry = false;
   enabled = !enabled;
   try {
     localStorage.setItem(preference, enabled ? 'on' : 'off');

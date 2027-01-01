@@ -19,6 +19,14 @@ Use Node.js 24+ and npm. The [player guide](PLAY.txt) covers the standalone ZIP.
 
 Edit src/, tools/ and assets/. The build creates dist/ for release and .trial/ for tests. Only production JavaScript is minified. The production build copies the map inputs and local modules used by the sector and game bundles to map-source/ for offline access. See [licensing](THIRD_PARTY.md) before distributing a modified build.
 
+## Interface language
+
+Use the language selector in dispatch or the pause menu. Russian is the default. src/language.js reads and stores the preference under `neman.language` when local storage is available. A language change updates labels in place. Keep vehicle identifiers, place keys, route selection and the model/job fields of performance reports stable across languages.
+
+Use data-en on static text elements in src/index.html. Keep nested controls outside those elements. Dynamic labels use tr() and the catalogue in src/english.js. Use onLanguageChange for labels that would otherwise stay stale while paused. Cargo quantities use language-specific number and plural forms. Physical signs and liveries retain their local spelling.
+
+Run `node tests/language.cjs` after building to exercise switching and persistence in Chromium. Pass an extracted index.html path as the first argument to test an offline ZIP.
+
 ## Reading a point report
 
 X and Y are map coordinates in game metres. X increases westward, Y southward and h measures elevation. Three.js uses `(x, h, -y)`. The point `(-610.34, -1994.83, 11.89)` becomes `new THREE.Vector3(-610.34, 11.89, 1994.83)`.

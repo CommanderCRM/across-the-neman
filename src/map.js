@@ -1,3 +1,4 @@
+import { language, tr } from './language.js';
 import { bindPlaces } from './places.js';
 import { localMap } from './lanes.js';
 import {
@@ -36,7 +37,9 @@ const town = $('town');
 const place = $('place');
 const syncPlace = bindPlaces(town, place);
 const metric = (m) =>
-  m > 999 ? (m / 1000).toFixed(1).replace('.', ',') + ' км' : Math.round(m) + ' м';
+  m > 999
+    ? (m / 1000).toFixed(1).replace('.', language === 'en' ? '.' : ',') + tr(' км')
+    : Math.round(m) + tr(' м');
 
 function plot(g, w, h, large) {
   const k = large ? scale : [0.33, 0.68, 1.3, 2.4][zoom];
@@ -64,7 +67,7 @@ function plot(g, w, h, large) {
     g.fillStyle = color;
     g.font = 'bold ' + size + 'px Arial';
     g.textAlign = 'center';
-    g.fillText(t, screenX, screenY);
+    g.fillText(tr(t), screenX, screenY);
   }
   g.fillStyle = large ? '#dbdfb8' : '#bccd99';
   g.fillRect(0, 0, w, h);
@@ -159,7 +162,7 @@ function plot(g, w, h, large) {
       g.textAlign = 'center';
       g.strokeStyle = '#fff9df';
       g.lineWidth = 3;
-      g.strokeText(text, 0, 4);
+      g.strokeText(tr(text), 0, 4);
       drawLabel(text, 0, 4, '#474739');
       g.restore();
     }
@@ -290,12 +293,14 @@ function plot(g, w, h, large) {
   } else {
     const info =
       destination < 0
-        ? 'Свободная езда'
-        : (offices[destination].depth ? offices[destination].company : offices[destination].name) +
+        ? tr('Свободная езда')
+        : tr(
+            offices[destination].depth ? offices[destination].company : offices[destination].name,
+          ) +
           (offices[destination].key === 'farm'
-            ? ' · ūkis'
+            ? tr(' · ūkis')
             : offices[destination].key === 'postLT'
-              ? ' · paštas'
+              ? tr(' · paštas')
               : '') +
           ' · ' +
           metric(remaining);
@@ -324,8 +329,12 @@ function refresh() {
   plot(ctx, w, h, true);
   $('summary').textContent =
     destination < 0
-      ? 'Маршрут снят'
-      : offices[destination].name + ' · ' + companies[destination] + ' · ' + metric(remaining);
+      ? tr('Маршрут снят')
+      : tr(offices[destination].name) +
+        ' · ' +
+        tr(companies[destination]) +
+        ' · ' +
+        metric(remaining);
   $('cancelRoute').disabled = destination < 0;
 }
 

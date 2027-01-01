@@ -3,12 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no" />
-    <title>Через Неман • {{VERSION}}</title>
+    <title data-en="Across the Neman • {{VERSION}}">Через Неман • {{VERSION}}</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <canvas id="cab" hidden></canvas>
-    <div id="loading">ЧЕРЕЗ НЕМАН　{{VERSION}}　 ▰▰▰▰▰▱　Загрузка…</div>
+    <div id="loading" data-en="ACROSS THE NEMAN　{{VERSION}}　 ▰▰▰▰▰▱　Loading…">
+      ЧЕРЕЗ НЕМАН　{{VERSION}}　 ▰▰▰▰▰▱　Загрузка…
+    </div>
     <header>
       <h1>
         <i>v{{VERSION}}</i
@@ -19,32 +21,39 @@
       </h1>
       <div id="mode">01.01.2000</div>
       <div id="job"></div>
-      <button id="dispatch">Диспетчерская　F2</button>
+      <button id="dispatch" data-en="Dispatch　F2">Диспетчерская　F2</button>
     </header>
     <output hidden id="rec"></output><output hidden id="fps"></output>
     <div hidden id="marker"></div>
     <div hidden id="probe">
       <span id="copyNote" role="status"></span
-      ><input id="location" readonly hidden aria-label="Координаты для отчёта" /><button
+      ><input id="location" readonly hidden data-label="Координаты для отчёта" /><button
         id="copyAgain"
         hidden
+        data-en="Copy"
       >
         Копировать
       </button>
     </div>
     <nav>
       <button id="pick" aria-pressed="false" title="Координаты точки · F4">⌖ Точка</button>
-      <button id="menu">☰　Меню</button>
+      <button id="menu" data-en="☰　Menu">☰　Меню</button>
       <article hidden id="panel">
-        <h1>Через Неман {{VERSION}}</h1>
-        <button id="orders">Диспетчерская　F2</button
+        <div class="window-title">
+          <h1 data-en="Across the Neman {{VERSION}}">Через Неман {{VERSION}}</h1>
+          <select id="menuLanguage" data-language>
+            <option lang="ru" value="ru">Русский</option>
+            <option lang="en" value="en">English</option>
+          </select>
+        </div>
+        <button id="orders" data-en="Dispatch　F2">Диспетчерская　F2</button
         ><button id="quality">Графика · высокая</button>
         <details id="video">
-          <summary>Настроить графику</summary>
+          <summary data-en="Graphics settings">Настроить графику</summary>
           <label
-            >Масштаб
+            ><span data-en="Scale">Масштаб</span>
             <select id="resolution">
-              <option value="auto">Авто</option>
+              <option value="auto" data-en="Auto">Авто</option>
               <option value="100">100%</option>
               <option value="90">90%</option>
               <option value="80">80%</option>
@@ -53,48 +62,71 @@
           >
           <output id="dimensions"></output>
           <label
-            >Сглаживание
+            ><span data-en="Antialiasing">Сглаживание</span>
             <select id="aa">
               <option>FXAA</option>
               <option value="MSAA">MSAA 4×</option>
-              <option value="off">Выкл.</option>
+              <option value="off" data-en="Off">Выкл.</option>
             </select></label
           >
           <label
-            >Тени
+            ><span data-en="Shadows">Тени</span>
             <select id="shadows">
-              <option value="both">Все</option>
-              <option value="near">Ближние</option>
-              <option value="off">Выкл.</option>
+              <option value="both" data-en="All">Все</option>
+              <option value="near" data-en="Near">Ближние</option>
+              <option value="off" data-en="Off">Выкл.</option>
             </select></label
           >
-          <label><input id="contact" type="checkbox" />Контактные тени</label>
-          <label><input id="water" type="checkbox" />Отражения на воде</label>
-          <label><input id="road" type="checkbox" />Отражения на дороге</label>
-          <label><input id="post" type="checkbox" />Постобработка</label>
-          <button id="standard">Сбросить настройки профиля</button>
+          <label
+            ><input id="contact" type="checkbox" /><span data-en="Contact shadows"
+              >Контактные тени</span
+            ></label
+          >
+          <label
+            ><input id="water" type="checkbox" /><span data-en="Water reflections"
+              >Отражения на воде</span
+            ></label
+          >
+          <label
+            ><input id="road" type="checkbox" /><span data-en="Road reflections"
+              >Отражения на дороге</span
+            ></label
+          >
+          <label
+            ><input id="post" type="checkbox" /><span data-en="Post-processing"
+              >Постобработка</span
+            ></label
+          >
+          <button id="standard" data-en="Reset preset">Сбросить настройки профиля</button>
         </details>
         <button id="limit">Лимит · 60 FPS</button><button id="fpsToggle">Счётчик FPS　F3</button
         ><button id="record" aria-pressed="false">Записать отчёт · F8</button
-        ><button id="saveReport" hidden>Скачать отчёт ещё раз</button
+        ><button id="saveReport" hidden data-en="Download report again">
+          Скачать отчёт ещё раз</button
         ><button id="period">Время суток</button><button id="snow">Снег · вкл</button
-        ><button id="motor">Звук · вкл　 N</button><button id="camera">Сменить камеру　 C</button
-        ><button id="restart">Начать заново　 R</button>
+        ><button id="motor">Звук · вкл　 N</button
+        ><button id="camera" data-en="Switch camera　 C">Сменить камеру　 C</button
+        ><button id="restart" data-en="Restart　 R">Начать заново　 R</button>
         <hr />
         <p>
-          ↑ ↓　Газ / тормоз и задний ход<br />← →　Руль · Пробел　Тормоз<br />E　Погрузка и
-          выгрузка<br />V　Кабина / снаружи<br />M　Карта и маршрут
+          <span data-en="↑ ↓　Throttle / brake and reverse">↑ ↓　Газ / тормоз и задний ход</span
+          ><br /><span data-en="← →　Steer · Space　Brake">← →　Руль · Пробел　Тормоз</span
+          ><br /><span data-en="E　Load and unload">E　Погрузка и выгрузка</span><br /><span
+            data-en="V　Cab / exterior"
+            >V　Кабина / снаружи</span
+          ><br /><span data-en="M　Map and route">M　Карта и маршрут</span>
         </p>
-        <button id="close">Продолжить поездку</button>
+        <button id="close" data-en="Resume driving">Продолжить поездку</button>
       </article>
     </nav>
     <aside>
       <div>NEMAN <span>GPS • 2000</span><span id="country">LT</span></div>
       <canvas id="map" width="450" height="324"></canvas>
       <div>
-        <button id="minus" aria-label="Отдалить">−</button
-        ><button style="font: 11px monospace; padding: 5px 10px" id="overview">КАРТА M</button
-        ><button id="plus" aria-label="Приблизить">+</button>
+        <button id="minus" data-label="Отдалить">−</button
+        ><button style="font: 11px monospace; padding: 5px 10px" id="overview" data-en="MAP M">
+          КАРТА M</button
+        ><button id="plus" data-label="Приблизить">+</button>
       </div>
     </aside>
     <footer><canvas id="dial" width="500" height="500" aria-label="Спидометр"></canvas></footer>
@@ -105,38 +137,80 @@
     </div>
     <button id="action" hidden>E Загрузить почту</button>
     <dialog id="jobs">
-      <h1>Диспетчерская　·　01.01.2000</h1>
+      <div class="window-title">
+        <h1 data-en="Dispatch　·　01.01.2000">Диспетчерская　·　01.01.2000</h1>
+        <select id="dispatchLanguage" data-language>
+          <option lang="ru" value="ru">Русский</option>
+          <option lang="en" value="en">English</option>
+        </select>
+      </div>
       <fieldset>
-        <legend>Свободная поездка</legend>
-        <label>Автомобиль<select id="freeTruck"></select></label>
-        <label>Город<select id="freeTown"></select></label>
-        <label>Предприятие<select id="freePlace"></select></label>
-        <button id="freeStart">Начать поездку</button>
+        <legend data-en="Free drive">Свободная поездка</legend>
+        <label
+          ><span data-en="Vehicle">Автомобиль</span
+          ><select id="freeTruck"></select
+        ></label>
+        <label
+          ><span data-en="Town">Город</span
+          ><select id="freeTown"></select
+        ></label>
+        <label
+          ><span data-en="Business">Предприятие</span
+          ><select id="freePlace"></select
+        ></label>
+        <button id="freeStart" data-en="Start driving">Начать поездку</button>
       </fieldset>
       <fieldset>
-        <legend>Фиксированные рейсы</legend>
-        <label>Автомобиль<select id="orderTruck"></select></label>
-        <label>Отправление<select id="orderFrom"></select></label>
-        <label>Назначение<select id="orderTo"></select></label>
-        <label>Груз<select id="orderGoods"></select></label>
+        <legend data-en="Delivery jobs">Фиксированные рейсы</legend>
+        <label
+          ><span data-en="Vehicle">Автомобиль</span
+          ><select id="orderTruck"></select
+        ></label>
+        <label
+          ><span data-en="From">Отправление</span
+          ><select id="orderFrom"></select
+        ></label>
+        <label
+          ><span data-en="To">Назначение</span
+          ><select id="orderTo"></select
+        ></label>
+        <label
+          ><span data-en="Cargo">Груз</span
+          ><select id="orderGoods"></select
+        ></label>
         <div id="orderNote"></div>
-        <button id="orderStart">Начать рейс</button>
+        <button id="orderStart" data-en="Start job">Начать рейс</button>
       </fieldset>
-      <p class="warning">Начало новой поездки сбросит груз и счётчик рейсов.</p>
-      <button id="dismiss">Вернуться　Esc</button>
+      <p class="warning" data-en="Starting a new trip clears your load and trip count.">
+        Начало новой поездки сбросит груз и счётчик рейсов.
+      </p>
+      <button id="dismiss" data-en="Back　Esc">Вернуться　Esc</button>
     </dialog>
     <section id="sheet" hidden>
-      <h1><span id="mapJob">Почтовый рейс</span>　|　Карта дорог　·　01.01.2000</h1>
+      <h1>
+        <span id="mapJob">Почтовый рейс</span
+        ><span data-en="　|　Road map　·　01.01.2000">　|　Карта дорог　·　01.01.2000</span>
+      </h1>
       <div id="tools">
-        <button id="out">−</button><button id="in">+</button><button id="fit">Вся карта</button
-        ><button id="cityMap">Советск</button><button id="locate">Грузовик</button
-        ><button id="back">Вернуться　Esc</button>
+        <button id="out" data-label="Отдалить">−</button
+        ><button id="in" data-label="Приблизить">+</button
+        ><button id="fit" data-en="Entire map">Вся карта</button
+        ><button id="cityMap" data-en="Sovetsk">Советск</button
+        ><button id="locate" data-en="Truck">Грузовик</button
+        ><button id="back" data-en="Back　Esc">Вернуться　Esc</button>
       </div>
       <canvas id="atlas"></canvas>
       <div id="points">
-        <label>Населённый пункт<select id="town"></select></label>
-        <label>Предприятие<select id="place"></select></label>
-        <button id="plan">Проложить маршрут</button><button id="cancelRoute">Снять маршрут</button>
+        <label
+          ><span data-en="Town">Населённый пункт</span
+          ><select id="town"></select
+        ></label>
+        <label
+          ><span data-en="Business">Предприятие</span
+          ><select id="place"></select
+        ></label>
+        <button id="plan" data-en="Set route">Проложить маршрут</button
+        ><button id="cancelRoute" data-en="Clear route">Снять маршрут</button>
         <output id="summary" aria-live="polite"></output>
       </div>
     </section>

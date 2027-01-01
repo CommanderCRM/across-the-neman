@@ -1,3 +1,4 @@
+import { tr } from './language.js';
 import * as T from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
@@ -17,7 +18,7 @@ export function request(id) {
     resolve = yes;
     reject = no;
   });
-  const fail = () => reject(new Error('Файл недоступен: assets/' + id + '.js'));
+  const fail = () => reject(new Error(tr('Файл недоступен: assets/') + id + '.js'));
   script.src = 'assets/' + id + '.js';
   script.onerror = script.onload = fail;
   const timeout = setTimeout(fail, 25000);
@@ -86,16 +87,17 @@ export async function preload() {
   await Promise.all(
     manifest.textures.map(async (id) => {
       await load(id);
-      loading.textContent = 'ЧЕРЕЗ НЕМАН　·　Материалы ' + ++n + ' / ' + manifest.textures.length;
+      loading.textContent =
+        tr('ЧЕРЕЗ НЕМАН　·　Материалы ') + ++n + ' / ' + manifest.textures.length;
     }),
   );
-  loading.textContent = 'ЧЕРЕЗ НЕМАН　·　Pagėgiai';
+  loading.textContent = tr('ЧЕРЕЗ НЕМАН　·　Pagėgiai');
 }
 
 export function warn(error) {
   const el = document.getElementById('warning');
   el.hidden = false;
-  el.textContent = error.message + ' · Проверьте распаковку архива';
+  el.textContent = error.message + tr(' · Проверьте распаковку архива');
   console.error(error);
 }
 

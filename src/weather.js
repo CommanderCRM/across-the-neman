@@ -1,3 +1,4 @@
+import { onLanguageChange, tr } from './language.js';
 import './border.js';
 import * as T from 'three';
 import { PI, pos } from './network.js';
@@ -175,9 +176,15 @@ for (let i = 0; i < 46; i++) {
   walkers.push({ a, d, start, limbs, i });
 }
 
+onLanguageChange(weatherLabels);
+function weatherLabels() {
+  $('period').textContent =
+    tr('Время · ') + [tr('день'), tr('сумерки'), tr('ночь')][period] + '　 T';
+  $('snow').textContent =
+    tr('Погода · ') + [tr('ясно'), tr('снег'), tr('метель'), tr('туман')][forecast] + '　 F';
+}
 function winterScene() {
-  $('period').textContent = 'Время · ' + ['день', 'сумерки', 'ночь'][period] + '　 T';
-  $('snow').textContent = 'Погода · ' + ['ясно', 'снег', 'метель', 'туман'][forecast] + '　 F';
+  weatherLabels();
   const light = [1, 0.37, 0.075][period];
   const cloud = [0, 0.62, 0.92, 1][forecast];
   scene.fog.color.set([0xb6c4d2, 0x8c8390, 0x28364c][period]);

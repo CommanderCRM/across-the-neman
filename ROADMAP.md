@@ -43,6 +43,10 @@ The combined map update covered Pagėgiai, Mikytai, Panemunė, Lumpėnai, Vilky�
 
 Local builds, import documentation, software licensing and asset notices. The playable ZIP includes a machine-readable copy of the map.
 
+### 1.14.6 — English interface
+
+Added live language switching to dispatch and the pause menu. The same offline ZIP supports both languages.
+
 ## Planned milestones
 
 ### 1.15 — Vehicles and handling

@@ -1,3 +1,4 @@
+import { onLanguageChange, tr } from './language.js';
 import { graphics } from './graphics.js';
 import { gpuTimer } from './gpu-time.js';
 import { riverPlane } from './terrain.js';
@@ -19,6 +20,18 @@ let lastFile;
 let notice;
 let elapsed;
 const round = (n) => Math.round(n * 100) / 100;
+
+function updateRecordLabel() {
+  button.textContent = run ? tr('Стоп и скачать JSON · F8') : tr('Записать отчёт · F8');
+  button.setAttribute('aria-pressed', String(!!run));
+}
+updateRecordLabel();
+onLanguageChange(() => {
+  updateRecordLabel();
+  if (!run) {
+    badge.hidden = true;
+  }
+});
 
 function environment() {
   const gl = ren.getContext();
@@ -153,20 +166,22 @@ button.onclick = () => {
       samples: [],
     };
     status('● REC 00:00');
-    button.textContent = 'Стоп и скачать JSON · F8';
+
     again.hidden = true;
   } else {
     timer.finish();
     if (run.samples.length) {
       finish();
     }
-    status(run.samples.length ? 'Отчёт · ' + run.summary.fps + ' FPS' : 'Нет кадров для отчёта');
+    status(
+      run.samples.length ? tr('Отчёт · ') + run.summary.fps + ' FPS' : tr('Нет кадров для отчёта'),
+    );
     run = null;
     again.hidden = !lastFile;
-    button.textContent = 'Записать отчёт · F8';
+
     notice = setTimeout(() => (badge.hidden = true), 4000);
   }
-  button.setAttribute('aria-pressed', String(!!run));
+  updateRecordLabel();
 };
 
 export function breakReport() {

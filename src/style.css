@@ -765,3 +765,43 @@ body > canvas:last-of-type {
 body:has(#jobs.initial[open]) > :is(header, footer, aside, nav, #msg, #touch, #action, #fps) {
   visibility: hidden;
 }
+
+.window-title {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.window-title h1 {
+  flex: 1;
+  margin: 0;
+}
+.window-title [data-language],
+#jobs .window-title [data-language] {
+  width: 84px;
+  padding: 1px;
+  color: #101010;
+  background: white;
+  border: 2px inset #eee;
+  font:
+    12px Tahoma,
+    Arial;
+}
+
+#panel:lang(en) {
+  width: min(292px, 94vw);
+}
+@media (max-width: 420px) {
+  #jobs:lang(en) label {
+    grid-template-columns: 63px minmax(0, 1fr);
+  }
+  #jobs:lang(en) select {
+    font-size: 12px;
+  }
+}
+@media (max-width: 350px) {
+  #jobs:lang(en) label {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}

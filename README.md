@@ -1,6 +1,6 @@
 # Across the Neman
 
-A winter trucking simulator for the browser. Start your shift on 1 January 2000, collect mail in Pagėgiai, haul milk through Lumpėnai or deliver bread along the snowy streets of Sovetsk. The game interface is in Russian. The [player guide](PLAY.txt) explains the controls and routes in English.
+A winter trucking simulator for the browser. Start your shift on 1 January 2000, collect mail in Pagėgiai, haul milk through Lumpėnai or deliver bread along the snowy streets of Sovetsk. Choose **English** or **Русский** at the top right of dispatch or in the pause menu. The [player guide](PLAY.txt) explains the controls and routes in English.
 
 ![A Mercedes-Benz 814 E at the loading bay of the Pagėgiai post office](docs/pagegiai.png)
 

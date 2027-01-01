@@ -1,6 +1,8 @@
+import { bindLanguage, tr } from './language.js';
 import { preload } from './resources.js';
 
 async function main() {
+  bindLanguage();
   await preload();
   const { start } = await import('./game.js');
   await start();
@@ -12,5 +14,5 @@ async function main() {
 main().catch((error) => {
   console.error(error);
   document.getElementById('loading').textContent =
-    'Ошибка запуска · ' + error.message + ' · Распакуйте архив целиком';
+    tr('Ошибка запуска · ') + error.message + tr(' · Распакуйте архив целиком');
 });
