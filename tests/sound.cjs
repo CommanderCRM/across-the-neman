@@ -16,7 +16,7 @@ const es = require('esbuild');
     const code = es.buildSync({
       stdin: {
         contents:
-          "export * from './src/combustion.js';export * from './src/drivetrain.js';export * from './src/soundscape.js';",
+          "export * from './src/combustion.js';export * from './src/drivetrain.js';export * from './src/soundscape.js';export * from './src/passing.js';",
         resolveDir: process.cwd(),
       },
       write: false,
@@ -24,6 +24,73 @@ const es = require('esbuild');
       globalName: 'driveAudio',
     }).outputFiles[0].text;
     await page.addScriptTag({ content: code });
+
+    const passing = await page.evaluate(async () => {
+      const api = window.driveAudio;
+      const listener = { x: 0, y: 0, t: 0, speed: 13 };
+      const car = { p: { x: -4, y: 0, t: Math.PI }, speed: 14, range: 4, kind: 'mail' };
+      async function levels(inside) {
+        const ctx = new OfflineAudioContext(2, 12000, 24000);
+        const update = api.trafficMixer(ctx, ctx.destination);
+        update([car], listener, inside);
+        const buffer = await ctx.startRendering();
+        return [0, 1].map((i) =>
+          Math.sqrt(buffer.getChannelData(i).reduce((a, b) => a + b * b, 0) / buffer.length),
+        );
+      }
+      const left = await levels(false);
+      const cab = await levels(true);
+      car.p.x = 4;
+      const right = await levels(false);
+      car.p.y = 14;
+      const approaching = api.passBy(car, listener, false).pitch;
+      car.p.y = -14;
+      const leaving = api.passBy(car, listener, false).pitch;
+      return { left, right, cab, approaching, leaving };
+    });
+    console.log('Passing truck', passing);
+    assert.ok(passing.left[0] > passing.left[1] * 3 && passing.right[1] > passing.right[0] * 3);
+    assert.ok(passing.cab[0] > 0.0001 && passing.cab[0] < passing.left[0] * 0.5);
+    assert.ok(passing.approaching > passing.leaving);
+
+    const environment = await page.evaluate(async () => {
+      const api = window.driveAudio;
+      async function render(joints, yard) {
+        const ctx = new OfflineAudioContext(1, 24000, 24000);
+        const mix = api.soundscape(ctx, ctx.destination, api.petrol, {
+          road: ctx.createBuffer(1, 24000, 24000),
+        });
+        mix.update(
+          {
+            ...api.updateDrive(api.drivetrain(api.petrol), 1 / 60, {
+              v: 12,
+              time: 0,
+              gas: true,
+              impactSpeed: 0,
+              shoulder: 0,
+            }),
+            joints,
+            yard,
+          },
+          0,
+        );
+        return (await ctx.startRendering()).getChannelData(0);
+      }
+      const plain = await render(0, 0);
+      const delta = (data, start, end) =>
+        Math.max(...data.slice(start, end).map((x, i) => Math.abs(x - plain[i + start])));
+      const joint = await render(1, 0);
+      const yard = await render(0, 1);
+      return {
+        impact: delta(joint, 0, 5000),
+        tail: delta(joint, 8000, 16000),
+        direct: delta(yard, 0, 800),
+        echo: delta(yard, 2500, 12000),
+      };
+    });
+    console.log('Road and yard differences', environment);
+    assert.ok(environment.impact > 0.01 && environment.tail < 0.0001);
+    assert.ok(environment.direct < 0.0001 && environment.echo > 0.001);
     const captures = [];
     for (const key of ['diesel', 'petrol', 'zmz4026']) {
       const { clips } = await page.evaluate((k) => window.driveAudio[k], key);
@@ -101,8 +168,9 @@ const es = require('esbuild');
             gas: t >= 1 && t < 5,
             reverse: t >= 7 && t < 9,
             brake: t >= 5 && t < 6.5,
-            steer: t > 4.5 && t < 5 ? 0.25 : 0,
-            wheelbase: k === 'zmz4026' ? 2.9 : k === 'diesel' ? 4.25 : 3.7,
+            slip: t > 4.5 && t < 5 ? 0.31 : t >= 5 && t < 5.4 ? 0.19 : 0,
+            joints: i === 220 ? 1 : 0,
+            yard: t < 1 ? 1 : 0,
             loaded: k !== 'diesel',
             shoulder: t > 3 && t < 4 ? 0.55 : 0,
             impactSpeed: i === 540 || i === 541 ? 5 : 0,

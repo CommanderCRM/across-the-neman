@@ -1,5 +1,49 @@
 # Changelog
 
+## 1.15.7 — Traffic stability
+
+- Replaced the oversized distant milk truck with two lighter models based on the GAZ-53 dimensions. Separate approach and departure distances prevent rapid switching.
+- Cars can restart once a vehicle turning from their approach has cleared their path. Drivers account for moving queues at the exit and give reversing trucks extra room at service entrances.
+
+## 1.15.6 — Suspension and regional traffic
+
+- All four trucks now sample the surface under each wheel. Payload affects ride height and settling time. The body pitches under braking, rolls in bends and responds to bridge joints and shoulders. The cab camera follows only part of the movement.
+- Added Passat B3 Variant, Audi 80 B4 and VAZ-21099 profiles to the existing traffic mix. Near and distant models share proportions. Following distance and collisions use each car's length. F4 identifies the passenger car model.
+- Traffic density settings and available delivery vehicles are unchanged.
+
+## 1.15.5+fix.2 — Compact point reports
+
+F4 copies a single JSON line in either language. It includes the selected object and point, vehicle and payload, road position, camera, weather, rendering settings and the latest FPS sample even when the counter is hidden.
+
+## 1.15.5+fix.1 — Stable vehicle shadows
+
+- Keep moving vehicles out of the cached distant shadow map. Nearby shadows still follow the vehicles every frame. This prevents a previous truck position from shading the rear doors in sunlight.
+- Added an offline MSAA regression test for the westbound Mercedes near the milk route junction.
+
+## 1.15.5 — Grip and road surfaces
+
+- Linked the four weather settings to dry asphalt, slush, packed snow and wet asphalt. The weather button shows the current road condition. Road reflections follow the surface.
+- Added a shared grip limit for turning, acceleration and braking. Tyre contact with the shoulder now uses all four wheel positions. Sliding affects the path, wheel speed and sound.
+- Added longitudinal and lateral liquid motion to the loaded GAZ-53. Axles now sound the eleven bridge joints individually. Service yards add short sound reflections.
+
+## 1.15.4 — Passing traffic
+
+- Introduced three passenger car silhouettes inspired by the VAZ-2106, VAZ-2109 and Opel Kadett E estate. Their simplified models keep the same roof lines at a distance.
+- Added blinking indicators, low beams, tail lamps, a separate brake light layer and pools of light on the road. Nearby vehicles follow the road grade and use contact shadows.
+- Added stereo exhaust and tyre noise for passing vehicles with distance falloff, Doppler shift and quieter sound inside the cab. The existing sound switch controls the whole mix.
+
+## 1.15.3 — Regional traffic
+
+- Extended two-way traffic to six settlements, both highways, the bridge and checkpoint approaches. Drivers slow for bends, give way at junctions and react to reversing trucks near service entrances.
+- Added vans, postal trucks and milk tankers to traffic. The menu saves four density options independently of graphics presets. Performance recordings include this setting.
+- Added distance-based models and planning intervals, local neighbour searches and offline checks for the regional fleet.
+
+## 1.15.2 — Traffic in Sovetsk
+
+- Twelve sedans share a two-way street circuit with the player. They follow their lanes, slow for bends, brake behind other vehicles and wait for room beyond the Talakha Street junction.
+- Added priority and yield signs, brake lights, vehicle contact and space for reversing at the print works. The older traffic outside the circuit remains decorative.
+- Added simulations for all four approaches, queues, collisions and print yard manoeuvres, plus offline browser checks.
+
 ## 1.15.1 — Cab camera stability
 
 Removed distance-based vertical oscillation from the cab camera and instruments. The road gradient and cornering roll still affect the view.

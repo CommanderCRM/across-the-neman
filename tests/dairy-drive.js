@@ -1,3 +1,4 @@
+import { surface } from '../src/grip.js';
 import { farm, east, dairies, xy, routeAt, dist, clamp, offices } from '../src/network.js';
 import {
   vehicle,
@@ -65,6 +66,23 @@ for (let j = 0; j <= 16; j++) {
   point(xy(end, -7 + 7 * Math.cos((j * Math.PI) / 32), -7 + 7 * Math.sin((j * Math.PI) / 32)));
 }
 point(xy(end, -15.4, 0));
+// Plan for bends using local metres and a loaded tanker's braking reserve.
+// The old constant 54 km/h target demanded over 1 g in the first S-bend.
+const packed = surface.name === 'packed';
+const limits = line.map((p, i) => {
+  if (i < 8 || i + 8 >= line.length) {
+    return 15;
+  }
+  const a = line[i - 8];
+  const b = line[i + 8];
+  const turn = Math.atan2(p.x - a.x, p.y - a.y) - Math.atan2(b.x - p.x, b.y - p.y);
+  const curvature = (2 * Math.abs(Math.sin(turn))) / Math.max(0.1, dist(a.x - b.x, a.y - b.y));
+  return Math.min(packed ? 9 : 15, Math.sqrt((packed ? 0.92 : 2.15) / Math.max(0.001, curvature)));
+});
+for (let i = line.length - 2; i >= 0; i--) {
+  const metres = dist(line[i].x - line[i + 1].x, line[i].y - line[i + 1].y);
+  limits[i] = Math.min(limits[i], Math.sqrt(limits[i + 1] ** 2 + (packed ? 2 : 4) * metres));
+}
 let i = 0;
 let k = 0;
 for (; k < 52000; k++) {
@@ -86,7 +104,7 @@ for (; k < 52000; k++) {
   const max =
     i < 400 || line.length - i < 80
       ? 3.3
-      : Math.min(15, 4 + Math.min(i - 400, line.length - i - 80) * 0.14);
+      : Math.min(limits[i], 4 + Math.min(i - 400, line.length - i - 80) * 0.14);
   drive(
     1 / 40,
     Math.abs(desired) > Math.abs(steer) * 0.87 ? Math.sign(turn) : 0,
@@ -108,9 +126,10 @@ for (; k < 52000; k++) {
 assert.ok(k < 52000);
 interact(1, false);
 assert.equal(cargo, 2);
-for (let j = 0; j < 32; j++) {
+for (let j = 0; j < 80 && v !== 0; j++) {
   drive(0.025, 0, false, false, true);
 }
+assert.equal(v, 0);
 assert.equal(atBay(), 3);
 interact(2, false);
 assert.equal(count, 1);

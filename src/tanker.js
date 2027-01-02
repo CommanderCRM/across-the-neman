@@ -145,3 +145,90 @@ export function tanker(parent, lamp) {
   consolidate(shell);
   return { shell, wheels };
 }
+
+// Both reduced traffic models face +Z. Bake the rigid parts into one
+// vertex-coloured mesh so an approaching tanker costs a single draw.
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+export function trafficTanker(medium) {
+  const { blue, trim, rubber, enamel } = milkTruck.colors;
+  const tank = milkTruck.tank;
+  const parts = [];
+  const cylinder = new T.CylinderGeometry(0.5, 0.5, 1, medium ? 24 : 12);
+  const cap = new T.SphereGeometry(0.5, medium ? 20 : 10, medium ? 10 : 5);
+  function add(paint, x, y, z, width, height, length, geometry = cube, rx = 0, rz = 0) {
+    const part = geometry.clone();
+    part.scale(width, height, length);
+    part.rotateX(rx);
+    part.rotateZ(rz);
+    part.translate(x, y, z);
+    const color = paint.color ?? new T.Color(paint);
+    const rgb = new Float32Array(part.attributes.position.count * 3);
+    for (let i = 0; i < rgb.length; i += 3) {
+      color.toArray(rgb, i);
+    }
+    part.setAttribute('color', new T.BufferAttribute(rgb, 3));
+    parts.push(part);
+  }
+  add(trim, 0, 0.72, 0, 1.3, 0.28, 5.86);
+  add(blue, 0, 1.24, 1.05, 2.01, 0.92, 1.38);
+  add(dark, 0, 1.98, 1.05, 1.96, 0.68, 1.31);
+  add(blue, 0, 2.36, 1, 2.08, 0.14, 1.43);
+  add(blue, 0, 1.245, 2.35, 1.5, 0.65, 1.36);
+  add(enamel, 0, 1.18, 3.04, 1.96, 0.65, 0.085);
+  add(trim, 0, 0.77, 3.08, 2.27, 0.17, 0.17);
+  add(trim, 0, 0.77, -2.935, 2.28, 0.27, 0.15);
+  add(enamel, 0, tank.y, -tank.z, tank.width, tank.length, tank.height, cylinder, Math.PI / 2);
+  for (const z of tank.ends) {
+    add(enamel, 0, tank.y, -z, tank.width, tank.height, tank.capDepth, cap);
+  }
+  for (const z of [0.59, 2]) {
+    add(steel, 0, 2.74, -z, 0.62, 0.22, 0.62, cylinder);
+  }
+  for (const d of [-1, 1]) {
+    for (const z of milkTruck.axleZ) {
+      add(
+        rubber,
+        d * milkTruck.halfTrack,
+        milkTruck.wheelRadius,
+        -z,
+        0.98,
+        0.31,
+        0.98,
+        cylinder,
+        0,
+        Math.PI / 2,
+      );
+      if (medium) {
+        add(steel, d * 1.08, 0.49, -z, 0.53, 0.05, 0.53, cylinder, 0, Math.PI / 2);
+        add(z < 0 ? blue : trim, d * 0.94, 1.08, -z, 0.44, 0.105, 1.18);
+      }
+    }
+    if (medium) {
+      add(blue, d * 1.014, 1.88, -1.31, 0.026, 0.29, 2.78);
+      add(steel, d * 1.045, 1.35, -1.33, 0.19, 0.075, 3.16);
+      add(blue, d * 0.975, 1.99, 1.69, 0.092, 0.715, 0.068);
+      add(trim, d * 1.14, 2, 1.62, 0.38, 0.04, 0.04);
+      add(trim, d * 1.32, 2, 1.62, 0.24, 0.46, 0.085);
+      add(warmGlass, d * 0.815, 1.17, 3.105, 0.255, 0.065, 0.255, cylinder, Math.PI / 2);
+      add(0xa32e21, d * 0.91, 0.81, -3.04, 0.27, 0.15, 0.082);
+    }
+  }
+  if (medium) {
+    for (const z of tank.hoops) {
+      add(steel, 0, tank.y, -z, 2.06, 0.075, 1.66, cylinder, Math.PI / 2);
+    }
+    for (let i = -8; i <= 8; i++) {
+      add(trim, i * 0.071, 1.18, 3.09, 0.038, 0.49, 0.015);
+    }
+    for (const x of [0.62, 0.98]) {
+      add(steel, x, 1.91, -tank.ladderZ, 0.045, 1.94, 0.045);
+    }
+    for (let i = 0; i < 7; i++) {
+      add(steel, 0.8, 0.99 + i * 0.275, -tank.ladderZ, 0.36, 0.04, 0.04);
+    }
+  }
+  return new T.Mesh(
+    mergeGeometries(parts),
+    new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),
+  );
+}

@@ -1,7 +1,7 @@
 import { seat as driverSeat, glance, look } from './seat.js';
 import * as T from 'three';
 import { mix, dist, stops as offices, xy } from './network.js';
-import { spec, activeJob, milk, s, heading, followYaw, travel, lean } from './physics.js';
+import { spec, activeJob, milk, s, heading, followYaw, travel, lean, ride } from './physics.js';
 
 function camera(cam, view, p, pitch, side, dt) {
   if (view === 3) {
@@ -22,11 +22,11 @@ function camera(cam, view, p, pitch, side, dt) {
     const { forward: seat, left, eye } = driverSeat();
     cam.position.set(
       p.x + seat * ax - left * ay,
-      p.h + eye + pitch * seat,
+      p.h + eye + pitch * seat + ride.bounce.value * 0.16,
       -p.y - seat * ay - left * ax,
     );
     cam.rotation.order = 'YXZ';
-    cam.rotation.set(pitch, -heading, lean * 0.45);
+    cam.rotation.set(pitch + ride.pitch.value * 0.24, -heading, lean * 0.45);
     cam.rotateY(glance.yaw);
     cam.rotateX(glance.pitch);
   } else {

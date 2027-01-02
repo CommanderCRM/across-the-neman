@@ -85,7 +85,9 @@ export const breadTruck = {
   acceleration: 3.38,
   loadedAcceleration: 3.04,
 };
-export const trafficPaint = [0x724436, 0x354854, 0xaaa79a, 0x32473d, 0x66433d, 0xced0cb, 0x67696a];
+export const trafficPaint = [
+  0x724436, 0x354854, 0xaaa79a, 0x32473d, 0x66433d, 0xced0cb, 0x67696a, 0x375667,
+];
 // Speeds are in m/s, acceleration in m/s², angles in radians.
 export const driving = {
   stepsPerSecond: 90,
@@ -99,7 +101,6 @@ export const driving = {
   steeringRate: 1.32,
   returnRate: 2,
   cameraResponse: 6,
-  rollResponse: 5,
   maxRoll: 0.058,
   rollGain: 0.009,
   sloshSpring: 22,

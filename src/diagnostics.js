@@ -2,8 +2,15 @@ import { onLanguageChange, tr } from './language.js';
 import { graphics } from './graphics.js';
 import * as T from 'three';
 import { $, scene, cam, ren, dome, draw, quality, scale } from './engine.js';
-import { heading, truckPos, s } from './physics.js';
-import { near } from './network.js';
+import { heading, truckPos, s, spec, v } from './physics.js';
+import { nearest, stops, east, farm } from './network.js';
+import { truck } from './vehicles.js';
+import { loadKg } from './delivery.js';
+import { mailTruck, milkTruck, gazelle, breadTruck } from './vehicle-specs.js';
+import { period, forecast } from './weather.js';
+import { labels } from './report.js';
+import { asphalt, asphaltSide, yard, snow, bank, verge, fields } from './materials.js';
+import { riverPlane, flatRiver, ice } from './terrain.js';
 import { version } from '../package.json';
 
 const fps = $('fps');
@@ -15,6 +22,7 @@ const marker = $('marker');
 const note = $('copyNote');
 import { lowFPS } from './pacing.js';
 
+let measuredFPS = null;
 let since;
 let previous;
 let frames = 0;
@@ -31,6 +39,7 @@ function enable(on) {
   fps.hidden = !on;
   toggle.textContent = tr('Счётчик FPS · ') + (on ? tr('вкл') : tr('выкл')) + '　F3';
   toggle.setAttribute('aria-pressed', String(on));
+  measuredFPS = null;
   fps.textContent = '— FPS';
   resetMeter();
 }
@@ -56,9 +65,6 @@ toggle.onclick = () => {
 document.addEventListener('visibilitychange', resetMeter);
 
 export function meter(t, paused, limit) {
-  if (fps.hidden) {
-    return;
-  }
   if (paused || document.hidden) {
     resetMeter();
     return;
@@ -67,7 +73,9 @@ export function meter(t, paused, limit) {
     since = previous = t;
     return;
   }
-  times.push(t - previous);
+  if (!fps.hidden) {
+    times.push(t - previous);
+  }
   previous = t;
   while (times.length > Math.min(600, (limit || 120) * 5)) {
     times.shift();
@@ -75,6 +83,12 @@ export function meter(t, paused, limit) {
   frames++;
   if (t - since >= 750) {
     const ms = (t - since) / frames;
+    measuredFPS = Number((1000 / ms).toFixed(1));
+    frames = 0;
+    since = t;
+    if (fps.hidden) {
+      return;
+    }
     const { calls, triangles } = ren.info.render;
     fps.textContent = [
       (1000 / ms).toFixed(1) + ' FPS · ' + ms.toFixed(1) + tr(' мс'),
@@ -90,8 +104,6 @@ export function meter(t, paused, limit) {
         ' · ' +
         (graphics.aa === 'off' ? tr('без AA') : graphics.aa),
     ].join('\n');
-    frames = 0;
-    since = t;
   }
 }
 
@@ -127,33 +139,95 @@ function pointAt(e) {
       objects.push(o);
     }
   });
-  return ray.intersectObjects(objects, false).find(solid)?.point;
+  return ray.intersectObjects(objects, false).find(solid);
 }
 
-const fmt = (n) => n.toFixed(2);
-
-function report(p) {
-  const [road] = near(p.x, -p.z);
-  const coords = (x, y, h) => 'x=' + fmt(x) + ' y=' + fmt(y) + ' h=' + fmt(h);
-  const mode = ['period', 'snow'].map((id) => $(id).textContent.split('　')[0]).join(' · ');
-  return [
-    tr('Неман ') + version,
-    tr('Точка ') + coords(p.x, -p.z, p.y),
-    road ? 's≈' + road.s : tr('вне трассы'),
-    tr('Грузовик ') +
-      coords(truckPos.x, truckPos.y, truckPos.h) +
-      ' s=' +
-      fmt(s) +
-      ' heading=' +
-      heading.toFixed(4),
-    tr('Камера ') + coords(cam.position.x, -cam.position.z, cam.position.y),
-    mode,
-    quality ? tr('высокая') : tr('лёгкая'),
-    tr('дальность ') + Math.round(cam.far) + tr(' м'),
-    fps.hidden ? '' : fps.textContent.replaceAll('\n', ' · '),
-  ]
-    .filter(Boolean)
-    .join(' | ');
+const vehicles = new Map([
+  [mailTruck, 'mb814'],
+  [milkTruck, 'gaz53'],
+  [gazelle, 'gaz2705'],
+  [breadTruck, 'gaz3302'],
+]);
+function roadId() {
+  const { e } = nearest(truckPos);
+  if (e.main) {
+    return 'main';
+  }
+  if (stops.some((o) => o.stop === e.b || o.stop === e.a)) {
+    return 'yard';
+  }
+  if (east.includes(e.b)) {
+    return 'east';
+  }
+  if (farm.includes(e.b)) {
+    return 'farm';
+  }
+  return e.street ? 'city' : 'branch';
+}
+function objectId({ object, point }) {
+  for (let node = object; node; node = node.parent) {
+    if (node === truck) {
+      const local = truck.worldToLocal(point.clone());
+      return local.z > spec.collision.halfLength - 0.32 ? 'truck.rear' : 'truck';
+    }
+    if (node.name === 'road-traffic') {
+      return 'traffic.' + (node.userData.model ?? node.userData.kind);
+    }
+    if (node.userData.tree) {
+      return 'tree';
+    }
+    if (node.userData.block) {
+      return 'building';
+    }
+    if (node.name.includes(' • ')) {
+      return 'sign';
+    }
+  }
+  if (object === riverPlane || object === flatRiver) {
+    return 'water';
+  }
+  if (object === ice) {
+    return 'ice';
+  }
+  const m = object.material;
+  if (m === asphalt || m === asphaltSide) {
+    return 'road';
+  }
+  if (m === yard) {
+    return 'yard';
+  }
+  if (m === verge || m === bank) {
+    return 'shoulder';
+  }
+  if (m === snow || m === fields || object.userData.lod) {
+    return 'ground';
+  }
+  return 'scene';
+}
+const round = (n) => Number(n.toFixed(2));
+const xyz = (p) => [round(p.x), round(-p.z), round(p.y)];
+function report(hit, view) {
+  return JSON.stringify({
+    ver: version,
+    pt: xyz(hit.point),
+    obj: objectId(hit),
+    truck: [truckPos.x, truckPos.y, truckPos.h].map(round),
+    veh: vehicles.get(spec),
+    yaw: Number(heading.toFixed(4)),
+    spd: Number((Math.abs(v) * 3.6).toFixed(1)),
+    loadKg: round(loadKg),
+    cam: xyz(cam.position),
+    view: labels.view[view],
+    road: roadId(),
+    roadS: round(s),
+    env: labels.period[period] + '/' + labels.forecast[forecast],
+    gfx: labels.quality[quality],
+    vis: Math.round(cam.far),
+    shadow: graphics.shadows,
+    aa: graphics.aa,
+    res: [ren.domElement.width, ren.domElement.height],
+    fps: measuredFPS,
+  });
 }
 
 function clear() {
@@ -193,7 +267,7 @@ async function copy() {
   }
 }
 
-export function diagnostics(pause) {
+export function diagnostics(pause, getView) {
   pick.onclick = () => {
     picking = !picking;
     document.body.classList.toggle('picking', picking);
@@ -215,8 +289,8 @@ export function diagnostics(pause) {
       return;
     }
     clear();
-    const p = pointAt(e);
-    if (!p) {
+    const hit = pointAt(e);
+    if (!hit) {
       note.textContent = tr('Нет поверхности · Выберите объект или землю');
       return;
     }
@@ -225,7 +299,7 @@ export function diagnostics(pause) {
     marker.style.left = e.clientX + 'px';
     marker.style.top = e.clientY + 'px';
     field.hidden = marker.hidden = $('copyAgain').hidden = false;
-    field.value = report(p);
+    field.value = report(hit, getView());
     copy();
   });
   window.addEventListener('resize', () => {

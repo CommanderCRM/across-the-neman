@@ -187,3 +187,49 @@ The instrument layouts draw on the [Mercedes 814 cluster](https://www.njuskalo.h
 src/cab.js draws a separate near-field scene after the road pass. src/mirrors.js temporarily restores the active truck and uses flat water and existing shadows. The F8 sideMirrorCalls column counts draw calls for the side views. A zero means the mirrors were disabled, out of view or reusing their last frame.
 
 After building with node tools/build.cjs --test, run node tests/cab.cjs for cab views and reversing at both postal yards. This test places the truck on the approach to each bay. The independent node tests/journey.cjs simulation drives the full road in both directions. Run node tests/cab-cost.cjs to compare F8 draw counts during identical short drives with a fixed simulation clock. Measure physical frame rates separately on the target machine.
+
+## Regional traffic in 1.15.3
+
+The six pairs of right-hand paths in src/traffic-roads.js use the existing road graph. They cover selected streets and through roads. The loops wrap continuously. Vehicles on open paths wait at the end until out of view, then re-enter only when the start is clear and outside the camera and active mirrors. Watching a terminal can cause a queue. Changing density rebuilds the fleet.
+
+src/traffic.js uses a 72 m spatial grid. Nearby drivers plan each frame. Beyond 100, 300 and 650 m they plan every 60, 120 and 200 ms respectively. The contact and crossing checks still run every step. src/city-traffic.js reuses model groups and switches from detailed meshes to simplified bodies with wheels, then distant silhouettes and finally simulation only. The fleet has no overtaking or lane changes.
+
+Run node tests/traffic.cjs for route geometry, interactions and ten minutes at each density at both 10 and 60 steps per second. Run node tests/city.cjs for the print yard. After node tools/build.cjs --test, run node tests/traffic-browser.cjs to capture the junction and both freight models and exercise density changes offline.
+
+## Traffic presentation in 1.15.4
+
+src/period-cars.js builds six approximate body profiles from src/car-profiles.js. Traffic uses profile lengths including the bumpers. src/traffic-lights.js places lenses in vehicle coordinates. The blinker starts 23 m or 3.4 seconds before a turn of at least 0.48 radians and ends 6 m past its centre. src/optics.js adds light from up to three nearby vehicles in the main depth pass. Mirrors show the lamps themselves. Direct rendering skips the depth pass.
+
+src/passing.js mixes up to four nearby vehicles within 68 m. Each voice uses a short synthesized engine loop and tyre noise. The Doppler factor uses relative radial velocity. Pan follows the driver's heading. The player and traffic share a master limiter and mute control.
+
+Run node tests/sound.cjs after building to check stereo output, cab attenuation and pitch. After building with --test, run node tests/exit.cjs for vehicle dimensions and node tests/traffic-browser.cjs for indicators, lights, mirror rendering and density changes.
+
+## Grip and surface audio in 1.15.5
+
+src/grip.js maps the existing weather cycle to four instantly applied game profiles. Values are gameplay choices in local metres and seconds. Use wheel contact with the union of road ribbons to blend grip at the shoulder. The existing collision envelope stays independent. The player model limits longitudinal acceleration and lateral acceleration together. The rear axle can drift and the loaded tanker has two damped fluid modes. NPC traffic retains its own speed and braking rules.
+
+The drivetrain uses the simulated slip signal. src/world-config.js defines the joint positions for both the bridge mesh and the per-axle sound triggers. Two short filtered delays fade in near service bays. These effects use the existing sound switch.
+
+Run node tests/grip.cjs for stops from 50 km/h, sliding and recovery, the bridge, shoulder contact and tank motion. Distances are local world metres before route compression. Run node tests/journey.cjs and node tests/dairy-drive.cjs for full deliveries in all four weather settings. The test driver slows before the milk corridor bends. Run node tests/sound.cjs after building for offline audio comparisons. Run node tests/traffic-browser.cjs after the test build for weather controls and road reflections.
+
+## F4 point reports
+
+Each pick copies one JSON object. Field names and identifiers are independent of the UI language.
+
+- `ver` includes the build suffix. `pt`, `truck` and `cam` are local [x, y, elevation] triples in metres. `obj` classifies the hit, with `scene` as the fallback. The rear of the player vehicle is identified by its local position.
+- `veh` identifies the vehicle. `yaw` is heading in radians, `spd` is absolute speed in km/h and `loadKg` is current payload in kilograms.
+- `road` identifies the truck's road group. `roadS` is its longitudinal coordinate in metres. Branches can share values, so use the coordinate triples to reproduce a location.
+- `view` is the camera mode and `env` combines time of day and weather. `gfx`, `vis`, `shadow`, `aa` and `res` record quality, far clipping distance in metres, shadow mode, anti-aliasing and drawing buffer size in pixels.
+- `fps` holds the last completed frame-rate sample before pausing and is null until a sample is available (at least 750 ms of active rendering).
+
+## Suspension and passenger cars in 1.15.6
+
+src/suspension.js samples both sides of each axle. Wheel offsets follow the local road height, bridge joints and a deterministic shoulder texture. Three damped modes move the body relative to the road grade. Payload sets spring response and static sag. The driver's view receives 16% of bounce and 24% of pitch. These are visual approximations. Tyre grip and braking remain in src/grip.js. Run tests/grip.cjs and tests/camera.cjs to check settling, roll, axle order and camera motion.
+
+The new traffic shapes are original procedural approximations. Proportion references include [Volkswagen's B3 profile](https://www.volkswagen-newsroom.com/en/vehicle-data-passat-b3-profile-19541), [Audi 80 B4 dimensions](https://en.wikipedia.org/wiki/Audi_80) and [VAZ-21099 dimensions](https://wroom.ru/cars/lada/21099/spec/1). Roof rails and mirrors extend beyond nominal body dimensions. Trim, wheels and paint are illustrative.
+
+## Traffic stability in 1.15.7
+
+On approach, the GAZ-53 switches to intermediate detail below 310 m and full detail below 128 m. On departure, the thresholds are 142 m and 330 m. Each reduced body includes its wheels in a single mesh. Lights remain separate. tests/traffic-browser.cjs checks the thresholds, silhouette bounds and geometry budgets and captures all three models from the same camera.
+
+tests/traffic.cjs places a turning lead vehicle five metres before a junction and a stopped follower fourteen metres before it. The follower checks its path at one-metre intervals with 0.65 m of extra clearance around the leader. Cross traffic keeps its junction reservation. Test both sparse and dense traffic as queue times at individual junctions can change.

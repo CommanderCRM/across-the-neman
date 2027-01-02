@@ -14,6 +14,9 @@ const { chromium } = require('playwright');
       errors.push(e.message);
     });
     await p.context().setOffline(true);
+    await p.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } });
+    });
     await p.goto(pathToFileURL(path.resolve(process.argv[2] || 'dist/index.html')).href);
     const ready = () => p.waitForSelector('#jobs[open]');
     const selected = (id) => p.innerText('#' + id + ' option:checked');
@@ -59,6 +62,12 @@ const { chromium } = require('playwright');
       );
       await expectEnglish('header');
       await expectEnglish('#msg');
+      await p.click('#pick');
+      await p.mouse.click(470, 385);
+      const report = JSON.parse(await p.inputValue('#location'));
+      assert.equal(report.veh, ['mb814', 'gaz53', 'gaz2705', 'gaz3302'][index]);
+      assert.equal(report.loadKg, [300, 3090, 150, 480][index]);
+      await p.click('#pick');
       if (index === '3') {
         await p.click('#menu');
         await expectEnglish('#panel');

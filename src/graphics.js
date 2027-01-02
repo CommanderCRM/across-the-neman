@@ -12,7 +12,7 @@ const defaults = (high) => ({
   post: high,
 });
 const key = 'neman.graphics.126';
-export const graphics = defaults(true);
+export const graphics = { ...defaults(true), trafficDensity: '1' };
 export let quality = 1;
 
 export function bindGraphics(msaa, apply) {

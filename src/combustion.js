@@ -3,7 +3,7 @@ import { seededRandom } from './random.js';
 // Crank-angle synthesis. A four-stroke cycle occupies two revolutions.
 // Both layers span the same whole cycles and follow one playback rate.
 const sampleRate = 24000;
-const cycles = 40;
+
 export const referenceRpm = 1200;
 const cycleSize = (sampleRate * 120) / referenceRpm;
 const cache = new Map();
@@ -24,7 +24,7 @@ function normalize(data) {
   }
 }
 
-export function synthesize(profile) {
+export function synthesize(profile, cycles = 40) {
   const { order, banks } = profile;
   const inline = banks === 1;
   const four = order.length === 4;

@@ -1,3 +1,4 @@
+import { surface, setRoadWeather } from './grip.js';
 import { onLanguageChange, tr } from './language.js';
 import './border.js';
 import * as T from 'three';
@@ -181,9 +182,13 @@ function weatherLabels() {
   $('period').textContent =
     tr('Время · ') + [tr('день'), tr('сумерки'), tr('ночь')][period] + '　 T';
   $('snow').textContent =
-    tr('Погода · ') + [tr('ясно'), tr('снег'), tr('метель'), tr('туман')][forecast] + '　 F';
+    tr('Погода · ') +
+    [tr('ясно · сухо'), tr('снег · слякоть'), tr('метель · накат'), tr('туман · мокро')][forecast] +
+    '　 F';
 }
 function winterScene() {
+  setRoadWeather(forecast);
+  lighting.wetness.value = surface.reflection;
   weatherLabels();
   const light = [1, 0.37, 0.075][period];
   const cloud = [0, 0.62, 0.92, 1][forecast];

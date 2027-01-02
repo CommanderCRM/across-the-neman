@@ -24,3 +24,6 @@ export const terrainCoverage = {
   corridorBounds: { west: -6720, east: 1800, north: -3000, south: 360 },
   districts: [{ west: -840, east: 1980, north: -1180, south: 600 }],
 };
+
+// Local station metres shared by the rendered deck and axle contacts.
+export const bridgeJoints = { first: 2488, spacing: 40, count: 11 };

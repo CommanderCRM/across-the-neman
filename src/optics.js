@@ -27,6 +27,7 @@ export function optics(renderer, camera, scene) {
   aaPass.add(new T.Mesh(new T.PlaneGeometry(2, 2), aa));
   const uniforms = {
     contactOn: { value: true },
+    wetness: { value: 1 },
     roadOn: { value: true },
     grade: { value: true },
     fxaa: { value: true },
@@ -40,6 +41,9 @@ export function optics(renderer, camera, scene) {
     haze: { value: scene.fog.color },
     density: { value: 0 },
     exposure: { value: 1 },
+    trafficBeams: { value: Array.from({ length: 3 }, () => new T.Vector4()) },
+    beamGround: { value: new Float32Array(3) },
+    beamCount: { value: 0 },
     beam: { value: new T.Vector3() },
     axis: { value: new T.Vector3() },
     strength: { value: 0 },
@@ -63,8 +67,11 @@ export function optics(renderer, camera, scene) {
     uniform vec2 px,lens;
     uniform bool contactOn,roadOn,grade,fxaa;
     uniform mat3 basis;
+    uniform vec4 trafficBeams[3];
+    uniform float beamGround[3];
+    uniform int beamCount;
     uniform vec3 eye,haze,beam,axis,tint;
-    uniform float farPlane,density,exposure,strength,level;
+    uniform float wetness,farPlane,density,exposure,strength,level;
     float linearDepth(float depth){
       return .16/(1.-depth*(1.-.16/farPlane));
     }
@@ -136,7 +143,25 @@ export function optics(renderer, camera, scene) {
       float len=length(v)*z;
       vec3 ray=normalize(v);
       vec3 c=raw.rgb;
-      if(roadOn)c=road(c,ray,z,1.-raw.a);
+      if(roadOn)c=road(c,ray,z,wetness*(1.-raw.a));
+      // Approximate pools on the road in the existing depth pass.
+      if(beamCount>0 && len<108.){
+        vec3 hit=eye+ray*len;
+        for(int i=0;i<3;i++){
+          if(i>=beamCount)break;
+          vec4 lamp=trafficBeams[i];
+          vec2 offset=hit.xz-lamp.xy;
+          float d=dot(offset,lamp.zw);
+          float side=abs(dot(offset,vec2(-lamp.w,lamp.z)));
+          float levelAtHit=abs(hit.y-beamGround[i]);
+          float pool=smoothstep(0.,3.,d)*(1.-smoothstep(4.,22.,d));
+          pool*=1.-smoothstep(.72,1.55+max(0.,d)*.23,side);
+          pool*=1.-smoothstep(.23,1.05,levelAtHit);
+          // Retain the variations in asphalt, snow and painted lines.
+          vec3 diffuse=min(c*2.9+vec3(.008),vec3(.16));
+          c+=diffuse*vec3(1.,.76,.46)*pool*strength;
+        }
+      }
       if(contactOn)c*=contact(z);
       if(grade){
       if(depth<1.){

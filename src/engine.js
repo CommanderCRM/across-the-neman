@@ -62,6 +62,21 @@ scene.environmentIntensity = 0.39;
 const farSun = new T.DirectionalLight(0xffeddb, 0.66);
 farSun.castShadow = true;
 farSun.shadow.autoUpdate = false;
+// The cached sun must never retain a vehicle at an earlier position.
+// Three uses the viewing camera's layers for both shadow passes. Filter
+// only this light's frustum, leaving the per-frame sun and receivers intact.
+const mobileCasters = new WeakSet();
+export function movingVehicle(root) {
+  root.traverse((part) => {
+    if (part.isMesh) {
+      mobileCasters.add(part);
+    }
+  });
+}
+const staticFrustum = farSun.shadow.getFrustum();
+const intersects = staticFrustum.intersectsObject.bind(staticFrustum);
+staticFrustum.intersectsObject = (part) => !mobileCasters.has(part) && intersects(part);
+
 let lastShadow = -Infinity;
 
 export function shadows(p, time) {

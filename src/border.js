@@ -1,3 +1,4 @@
+import { bridgeJoints } from './world-config.js';
 import { plate } from './signage.js';
 import * as T from 'three';
 import { PI, pos } from './network.js';
@@ -77,7 +78,8 @@ for (const d of [-1, 1]) {
     lamps.push(box(a, warmGlass, -d * 2.85, 9.73, 0, 1.31, 0.2, 0.39, orb));
   }
 }
-for (let i = 2488; i <= 2888; i += 40) {
+for (let span = 0; span < bridgeJoints.count; span++) {
+  const i = bridgeJoints.first + span * bridgeJoints.spacing;
   const a = road(i);
   box(a, 0x96948f, 0, -5.7, 0, 11.4, 8.6, 2.52);
   for (const d of [-1, 1]) {

@@ -2,10 +2,11 @@ import { buildGazelle } from './gazelle.js';
 import { milkTruck } from './vehicle-specs.js';
 import { cab814, runningGear } from './mb814.js';
 import { mailTruck, trafficPaint } from './vehicle-specs.js';
-import { sedan } from './sedan.js';
+import { styles } from './car-profiles.js';
+import { passengerCar } from './period-cars.js';
 import * as T from 'three';
 import { PI } from './network.js';
-import { scene } from './engine.js';
+import { scene, movingVehicle } from './engine.js';
 import { white, dark, red, amber, tex, rng, steel, warmGlass } from './primitives.js';
 import { cube, wheel, group, box, label, consolidate } from './shared.js';
 
@@ -146,11 +147,11 @@ under.rotation.x = -PI / 2;
 under.position.y = 0.056;
 truck.add(under);
 const cars = trafficPaint.map((color, index) => {
-  const root = group(scene);
-  if (index % 3 !== 2) {
-    sedan(root, color);
+  const root = new T.Group();
+  if (styles[index]) {
+    passengerCar(root, color, styles[index]);
     consolidate(root);
-    return { a: root, s: 0 };
+    return { a: root };
   }
   box(root, color, 0, 0.68, 0, 1.86, 0.74, 4.35);
   box(root, dark, 0, 1.57, -0.21, 1.75, 1.14, 3.72);
@@ -170,7 +171,7 @@ const cars = trafficPaint.map((color, index) => {
     }
   }
   consolidate(root);
-  return { a: root, s: 0 };
+  return { a: root };
 });
 export { axles, truck, cars, lamp, body, trim, under };
 
@@ -188,9 +189,34 @@ export function showVehicle(spec) {
       wheel.pivot.visible = key === spec;
     }
   }
+  movingVehicle(truck);
   const model = models.get(spec);
   body = model.shell;
   axles.splice(0, axles.length, ...model.wheels);
   const scale = spec.family === 'gazelle' ? [0.77, 0.7] : spec === milkTruck ? [0.9, 0.82] : [1, 1];
   under.scale.set(...scale, 1);
+}
+
+// Share geometry with the player, but keep steering, body roll and lamps independent.
+export function trafficTruck(kind) {
+  const root = new T.Group();
+  const rear = new T.MeshBasicMaterial({ color: red });
+  if (kind === 'mail') {
+    const { shell, wheels } = models.get(mailTruck);
+    root.add(shell.clone(), ...wheels.map((w) => w.pivot.clone()));
+    for (const part of root.children) {
+      part.visible = true;
+      part.rotation.set(0, 0, 0);
+      part.position.y = part === root.children[0] ? 0 : mailTruck.wheelRadius;
+    }
+    root.traverse((o) => {
+      if (o.material === lamp) {
+        o.material = rear;
+      }
+    });
+  } else {
+    tanker(root, rear);
+  }
+  root.rotation.y = PI;
+  return root;
 }

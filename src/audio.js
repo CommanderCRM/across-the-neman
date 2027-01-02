@@ -1,14 +1,23 @@
 import { onLanguageChange, tr } from './language.js';
 import { $ } from './engine.js';
 import { request } from './resources.js';
-import { spec, v, milk, steer, baseLength, loaded, shoulder, impactSpeed } from './physics.js';
+import { spec, v, milk, tyres, joints, yard, loaded, shoulder, impactSpeed } from './physics.js';
 import { zmz4026, diesel, petrol, drivetrain, updateDrive } from './drivetrain.js';
+import { trafficMixer } from './passing.js';
+import { surface } from './grip.js';
 import { soundscape } from './soundscape.js';
 
 let paused = false;
 let enabled = true;
 let ctx;
 let master;
+let passing;
+export function passingAudio(nearby, truck, inside) {
+  if (enabled && ctx && !document.hidden) {
+    passing ??= trafficMixer(ctx, master);
+    passing(nearby, truck, inside);
+  }
+}
 let mix;
 let state = drivetrain(diesel);
 let pending;
@@ -48,6 +57,7 @@ export function resetAudio() {
   state = drivetrain(spec.family === 'gazelle' ? zmz4026 : milk ? petrol : diesel);
   rpm = state.rpm;
   gear = 1;
+  passing?.([]);
   mix?.dispose();
   mix = undefined;
   if (enabled && ctx) {
@@ -128,6 +138,9 @@ document.addEventListener('visibilitychange', mute);
 button.onclick = () => {
   retry = false;
   enabled = !enabled;
+  if (!enabled) {
+    passing?.([]);
+  }
   try {
     localStorage.setItem(preference, enabled ? 'on' : 'off');
   } catch {
@@ -151,8 +164,11 @@ export function transmission(dt, gas, reverse, brake, time, inside, pitch) {
     time,
     inside,
     pitch,
-    steer,
-    wheelbase: baseLength,
+    slip: tyres.slip,
+    joints,
+    yard,
+    wet: surface.name === 'wet',
+    snow: surface.name === 'snow' || surface.name === 'packed',
     loaded,
     shoulder,
     impactSpeed,

@@ -4,8 +4,10 @@ import { clamp, PI, stops as offices, blocks, localXY, roadCells, nearest } from
 
 let spec = mailTruck;
 let wheelbase = spec.wheelbase;
-let slosh = 0;
-let rollRate = 0;
+import { gripState, wheelContact, bridgeHits, yardAt, tyreStep } from './grip.js';
+export let tyres = gripState();
+export let joints = 0;
+export let yard = 0;
 export let activeJob = orders[0];
 export let milk = false;
 let fractionLoaded = 0;
@@ -21,7 +23,10 @@ export function vehicle(job) {
 
 export function setPayload(kg) {
   loaded = kg > 0;
-  fractionLoaded = loaded ? kg / activeJob.peakKg : 0;
+  fractionLoaded = loaded ? clamp(kg / activeJob.peakKg, 0, 1) : 0;
+  if (!loaded) {
+    tyres.sway = tyres.surge = tyres.swayRate = tyres.surgeRate = 0;
+  }
 }
 
 let station;
@@ -30,6 +35,8 @@ let steer;
 let heading;
 let followYaw;
 let travel = 0;
+import { suspension, rideStep } from './suspension.js';
+export let ride = suspension();
 let lean;
 let rearX;
 let rearY;
@@ -46,7 +53,12 @@ function resetPosition() {
 
 function place(q, t) {
   heading = followYaw = t;
-  velocity = steer = lean = slosh = rollRate = 0;
+  velocity = steer = lean = 0;
+  ride = suspension();
+  tyres = gripState();
+  joints = 0;
+  shoulder = wheelContact(spec, q.x, q.y, t);
+  yard = yardAt(q);
   impactSpeed = 0;
   blocked = false;
   rearX = q.x - spec.rearOffset * Math.sin(t);
@@ -149,12 +161,14 @@ function free(x, y, yaw) {
 }
 
 // Integrate around the rear axle, then derive the cab pose and wheel rotation.
-function drive(dt, turn, gas, reverse, brake, axles = []) {
+function drive(dt, turn, gas, reverse, brake, axles = [], trafficContact) {
   impactSpeed = 0;
   blocked = false;
   const substeps = Math.max(1, Math.ceil(dt * driving.stepsPerSecond));
   const stepSeconds = dt / substeps;
-  const stationScale = nearest(truckPos).e.scale;
+  const initialSpeed = velocity;
+  const before = nearest(truckPos);
+  const stationScale = before.e.scale;
   const direction = Number(Boolean(gas)) - Number(Boolean(reverse));
   const emptyBrake = spec.braking ?? driving.braking;
   const braking = emptyBrake + (driving.loadedBraking - emptyBrake) * fractionLoaded;
@@ -164,27 +178,48 @@ function drive(dt, turn, gas, reverse, brake, axles = []) {
   const steeringStep = stepSeconds * (turn ? driving.steeringRate : driving.returnRate);
   for (let j = 0; j < substeps; j++) {
     const speed = Math.abs(velocity);
-    if (brake || !direction || direction * velocity < 0) {
-      const deceleration = brake || direction ? braking : driving.rollingResistance;
-      velocity = Math.sign(velocity) * Math.max(0, speed - stepSeconds * deceleration);
-    } else {
-      const change = direction > 0 ? acceleration : -driving.reverseAcceleration;
-      velocity = clamp(velocity + stepSeconds * change, -driving.reverseLimit, spec.maxSpeed);
-    }
+    const slowing = brake || !direction || direction * velocity < 0;
+    const deceleration = brake || direction ? braking : driving.rollingResistance + shoulder * 0.7;
+    const requested = slowing
+      ? -Math.sign(velocity) * deceleration
+      : direction > 0
+        ? acceleration
+        : -driving.reverseAcceleration;
     const maxAngle = driving.steeringLimit / (1 + driving.speedSensitivity * speed * speed);
     steer += clamp(turn * maxAngle - steer, -steeringStep, steeringStep);
+    const force = tyreStep(
+      tyres,
+      stepSeconds,
+      velocity,
+      requested,
+      Math.tan(steer) / wheelbase,
+      shoulder,
+      fractionLoaded,
+      milk ? fractionLoaded : 0,
+      !brake && !direction,
+    );
+    const next = velocity + stepSeconds * force.acceleration;
+    velocity =
+      slowing && velocity * next <= 0 ? 0 : clamp(next, -driving.reverseLimit, spec.maxSpeed);
+    if (!velocity) {
+      tyres.side = tyres.spin = tyres.slip = 0;
+    }
     const distance = velocity * stepSeconds;
-    const curvature = Math.tan(steer) / wheelbase;
+    const lateral = tyres.side * stepSeconds;
+    const curvature = force.curvature;
     const headingChange = distance * curvature;
     const nextHeading = heading + headingChange;
-    const nextRearX = rearX + distance * Math.sin(heading + headingChange / 2);
-    const nextRearY = rearY + distance * Math.cos(heading + headingChange / 2);
+    const nextRearX =
+      rearX + distance * Math.sin(heading + headingChange / 2) + lateral * Math.cos(heading);
+    const nextRearY =
+      rearY + distance * Math.cos(heading + headingChange / 2) - lateral * Math.sin(heading);
     const x = nextRearX + spec.rearOffset * Math.sin(nextHeading);
     const y = nextRearY + spec.rearOffset * Math.cos(nextHeading);
-    if (distance && !free(x, y, nextHeading)) {
+    if (distance && (!free(x, y, nextHeading) || trafficContact?.(x, y, nextHeading))) {
       impactSpeed = Math.abs(velocity);
       blocked = true;
       velocity = 0;
+      tyres = gripState();
       break;
     }
     rearX = nextRearX;
@@ -193,32 +228,32 @@ function drive(dt, turn, gas, reverse, brake, axles = []) {
     travel += Math.abs(distance) * stationScale;
     for (const wheel of axles) {
       wheel.axle.rotation.x -=
-        (distance * (1 - wheel.d * (wheel.halfTrack ?? spec.halfTrack) * curvature)) /
+        ((distance + tyres.spin * Math.abs(distance)) *
+          (1 - wheel.d * (wheel.halfTrack ?? spec.halfTrack) * curvature)) /
         spec.wheelRadius;
     }
     truckPos.x = x;
     truckPos.y = y;
   }
   const roadPosition = nearest(truckPos);
-  // Approximate tread contact across both sides of the truck.
-  shoulder = clamp(
-    (roadPosition.d - roadPosition.e.r + spec.halfTrack) / (2 * spec.halfTrack),
-    0,
-    1,
-  );
+  shoulder = wheelContact(spec, truckPos.x, truckPos.y, heading);
+  joints = bridgeHits(before, roadPosition, spec, heading);
+  yard = yardAt(truckPos);
   station = roadPosition.s;
   truckPos.h = roadPosition.h;
   followYaw += (heading - followYaw) * (1 - Math.exp(-dt * driving.cameraResponse));
-  const roll = clamp(
-    ((velocity * velocity * Math.tan(steer)) / wheelbase) * driving.rollGain,
-    -driving.maxRoll,
-    driving.maxRoll,
+  rideStep(
+    ride,
+    spec,
+    truckPos,
+    heading,
+    dt,
+    dt ? clamp((velocity - initialSpeed) / dt, -10, 10) : 0,
+    tyres.lateral + driving.sloshGain * tyres.sway * fractionLoaded,
+    fractionLoaded * (activeJob.peakKg ?? 0),
+    shoulder,
   );
-  rollRate +=
-    dt *
-    (driving.sloshSpring * ((milk && loaded ? roll : 0) - slosh) - driving.sloshDamping * rollRate);
-  slosh += dt * rollRate;
-  lean += (roll + driving.sloshGain * slosh - lean) * (1 - Math.exp(-dt * driving.rollResponse));
+  lean = ride.roll.value;
 }
 
 function atBay() {

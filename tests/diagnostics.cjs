@@ -52,13 +52,37 @@ const assert = require('node:assert/strict');
     await p.mouse.click(755, 240);
     const first = await p.inputValue('#location');
     console.log(first);
-    assert.match(first, /Точка x=-?[\d.]+ y=-?[\d.]+ h=[\d.]+/);
+    const report = JSON.parse(first);
+    assert.equal(JSON.stringify(report), first);
+    assert.deepEqual(
+      Object.keys(report),
+      'ver pt obj truck veh yaw spd loadKg cam view road roadS env gfx vis shadow aa res fps'.split(
+        ' ',
+      ),
+    );
+    assert.equal(report.ver, require('../package.json').version);
+    for (const key of ['pt', 'truck', 'cam']) {
+      assert.equal(report[key].length, 3);
+      assert.ok(report[key].every(Number.isFinite));
+    }
+    assert.equal(report.veh, 'mb814');
+    assert.equal(report.loadKg, 0);
+    assert.equal(report.view, 'chase');
+    assert.equal(report.env, 'day/snow');
+    assert.equal(report.gfx, 'high');
+    assert.equal(report.shadow, 'both');
+    assert.equal(report.aa, 'FXAA');
+    assert.equal(report.road, 'yard');
+    assert.equal(report.fps, 2.5);
+    assert.deepEqual(report.res, [880, 552]);
     assert.equal(await p.evaluate(() => window.copied), first);
     await p.screenshot({ path: 'point.png' });
     await p.mouse.click(702, 490);
     const second = await p.inputValue('#location');
     assert.notEqual(first, second);
-    assert.equal(first.split('Грузовик')[1], second.split('Грузовик')[1]);
+    const next = JSON.parse(second);
+    assert.notDeepEqual(next.pt, report.pt);
+    assert.deepEqual({ ...next, pt: report.pt, obj: report.obj }, report);
     await p.evaluate(() => {
       navigator.clipboard.writeText = async () => {
         throw Error();
@@ -71,12 +95,18 @@ const assert = require('node:assert/strict');
     await p.keyboard.press('Escape');
     assert.ok(await p.isHidden('#probe'));
     await p.click('#menu');
+    await p.selectOption('#menuLanguage', 'en');
     await p.click('#fpsToggle');
     await p.click('#close');
     assert.ok(await p.isHidden('#fps'));
+    for (let i = 0; i < 3; i++) {
+      await step();
+    }
     await p.keyboard.press('F4');
+    await p.mouse.click(755, 240);
+    assert.deepEqual(JSON.parse(await p.inputValue('#location')), report);
     await p.mouse.click(480, 4);
-    assert.match(await p.innerText('#copyNote'), /Нет поверхности/);
+    assert.ok(await p.isHidden('#location'));
     await p.keyboard.press('F4');
     await p.setViewportSize({ width: 390, height: 844 });
     await step();

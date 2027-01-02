@@ -25,6 +25,10 @@ For free driving, choose any vehicle and one of ten businesses. Press **F2** for
 
 Press **V** for the driver's seat. Hold **Z** to check the left mirror or **X** for the right one. Release the key to face the road. Mirror resolution and refresh rate are in the graphics menu.
 
+Press **F** to switch between slush, packed snow, wet pavement and dry asphalt. The player's truck responds to wheel contact, braking and cargo. Try the same bend with an empty and a loaded milk tanker.
+
+Share the road with six period passenger cars (VAZ-2106, VAZ-2109, VAZ-21099, Opel Kadett E estate, Passat B3 Variant and Audi 80 B4), vans, Mercedes-Benz 814 E postal trucks and GAZ-53 milk tankers. Two-way traffic serves Pagėgiai, Mikytai, Panemunė, Sovetsk, Lumpėnai and Vilkyškiai, including the bridge and checkpoint approaches. Watch for turn signals and listen for passing traffic from the cab or chase camera. Use Traffic density in the menu to adjust the flow or switch it off.
+
 ## Build from source
 
 Install Node.js 24 or later and npm. The repository includes all game data.

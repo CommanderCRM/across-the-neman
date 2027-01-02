@@ -54,8 +54,11 @@ export function updateDrive(
     reverse,
     brake,
     time,
-    steer,
-    wheelbase,
+    slip = 0,
+    joints = 0,
+    yard = 0,
+    wet = false,
+    snow = false,
     loaded,
     shoulder,
     impactSpeed,
@@ -93,10 +96,7 @@ export function updateDrive(
   const free = idle + Math.sin(time * 7) * 9 + Math.sin(time * 12.7) * 5 + state.load * 350;
   state.rpm += (Math.max(free, coupled + state.load * 95) - state.rpm) * (1 - Math.exp(-dt * 8));
 
-  // Kinematic model has no free wheel slip. Estimate tyre scrub from lateral
-  // acceleration and hard braking, fading it out before coming to rest.
-  const lateral = (speed * speed * Math.abs(Math.tan(steer))) / wheelbase;
-  const skid = unit(unit((lateral - 4.1) / 5.5) + (braking ? 0.52 : 0)) * unit((speed - 2) / 4);
+  const skid = unit(slip * 2.6) * unit((speed - 0.45) / 3);
   const release = !braking && state.braking ? unit(state.brakePeak / 7) : 0;
   state.brakePeak = braking ? Math.max(speed, state.brakePeak) : 0;
   state.braking = braking;
@@ -113,6 +113,10 @@ export function updateDrive(
     inside,
     loaded,
     skid,
+    joints,
+    yard,
+    wet,
+    snow,
     release,
     hit,
     changed,

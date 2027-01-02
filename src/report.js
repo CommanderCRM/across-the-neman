@@ -9,6 +9,12 @@ import { activeJob, milk, truckPos, s, v, heading } from './physics.js';
 import { period, forecast } from './weather.js';
 import { lowFPS } from './pacing.js';
 
+export const labels = {
+  period: ['day', 'dusk', 'night'],
+  forecast: ['clear', 'snow', 'blizzard', 'fog'],
+  view: ['chase', 'offset', 'high', 'cab'],
+  quality: ['low', 'high'],
+};
 const button = $('record');
 const badge = $('rec');
 const again = $('saveReport');
@@ -118,10 +124,7 @@ button.onclick = () => {
       startedUTC: new Date().toISOString(),
       ...environment(),
       legend: {
-        period: ['day', 'dusk', 'night'],
-        forecast: ['clear', 'snow', 'blizzard', 'fog'],
-        view: ['chase', 'offset', 'high', 'cab'],
-        quality: ['low', 'high'],
+        ...labels,
         limit: 'FPS, 0 = uncapped',
         from: 'first zero-based sample index',
         milk: 'true for the GAZ-53 tanker',
@@ -283,6 +286,7 @@ export function recordFrame(t, limit, view) {
     last.view !== view ||
     last.mirrors !== graphics.mirrors ||
     last.mirrorRate !== graphics.mirrorRate ||
+    last.trafficDensity !== graphics.trafficDensity ||
     last.quality !== quality ||
     last.period !== period ||
     last.forecast !== forecast ||

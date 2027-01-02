@@ -26,7 +26,7 @@ N                   Toggle sound
 M                   Open or close the full map
 Esc                 Close a panel or open the menu
 
-If you get stuck at a driveway edge, stop, straighten the wheels and back away. Buildings and road limits restrict movement. Traffic, pedestrians and minor props are decorative. Closed arches block access. Follow the GPS to service entrances.
+If you get stuck at a driveway edge, stop, straighten the wheels and back away. Buildings and road limits restrict movement. Traffic can block the truck in all six settlements and on the connecting roads. Use Traffic density in the menu to choose Off, Low, Normal or High. Changing the setting restarts traffic. Watch for queues at the bridge and for turning vehicles in Mikytai. Pedestrians and small roadside props do not block the truck. Closed arches block access. Follow the GPS to service entrances.
 
 Click the navigator or press M to pause and open the map. Select a town, then a business, and use the route button. You can also click a place icon. Drag to pan and use the wheel or +/- to zoom. Clear the route to hide directions. Thin lines show local roads and paths. Truck navigation follows the highlighted network. The rural route is compressed. GPS distances account for this, while the scale bar measures game metres.
 
@@ -52,6 +52,18 @@ The default frame cap is 60 FPS. The menu also offers 30, 120 and uncapped rende
 
 High quality adds damp-road reflections, height fog and headlight scattering. Water and ice warm up during loading. River reflections include sky, terrain, building shells and large structures. Try T or F to compare conditions.
 
+TRAFFIC IN SOVETSK
+
+Press F to change both the weather and grip. Clear skies give dry asphalt, snowfall leaves slush, a blizzard packs snow onto the road and fog leaves the road wet. The change is immediate. Check the weather button in the menu before departure.
+
+Brake before a bend. Hard braking leaves less grip for steering. Ease off the throttle if the tyres slip, then steer gently back from the shoulder. A loaded tanker takes longer to stop and its load keeps moving briefly after a turn. Watch the truck settle after loading and lean through turns. The cab camera softens the movement. Listen for both axles crossing each bridge joint and for short reflections near loading bays.
+
+Watch for flashing amber indicators before junctions. Low beams and tail lights switch on at dusk, at night, in heavy snow and in fog. Brake lights are brighter than tail lights. Traffic sound follows the driver’s heading and is quieter inside the cab. Press N to toggle all vehicle sounds.
+
+On the postal journey, look for the yellow priority diamond shortly before the Sovetsk post office. Cars approaching from Talakha Street face red and white yield signs. Wait for vehicles already crossing to clear the junction. The priority arrangement is fictional.
+
+For a short test, choose free driving at the print works on Baumana Street. Turn towards the main road, then head towards the post office. Check your mirrors before reversing into the print yard. Cars leave space when they see the truck manoeuvring, but a vehicle already beside you needs room to pass. Contact stops the truck. Back away or use R to restart the trip.
+
 DRIVING FROM THE CAB
 
 The seat is on the left. The windscreen and side windows stay fixed to the truck. Hold Z or X to check each mirror while reversing. Keep the rear corner of the body inside the painted bay lines. Stop and press E when the loading prompt appears.
@@ -64,7 +76,7 @@ DIAGNOSTICS
 
 F3 shows average FPS and frame time over at least 0.75 seconds. After 100 samples, the 1% low uses the mean duration of the slowest 1% of frames. The window holds up to five seconds at the selected cap, limited to 600 frames. Pausing resets it. Other readings show internal render scale, draw calls, thousands of triangles including shadows and reflections, resolution and antialiasing.
 
-F4 pauses for point selection. Click the scene and look for the yellow ring. Paste the copied line into a bug report. If the browser blocks copying, use Ctrl+C or Command+C on the selected text. Pick another point, or press F4 or Esc to resume. Coordinates x and y are local map metres, h is elevation, s is distance along the main road axis and heading is in radians.
+F4 pauses for point selection. Click the scene and look for the yellow ring. Paste the copied line into a bug report. If the browser blocks copying, use Ctrl+C or Command+C on the selected text. Pick another point, or press F4 or Esc to resume. The copied line is JSON in both languages. pt, truck and cam use [x, y, elevation] in metres. road and roadS locate the truck on the road network. yaw is in radians, spd in km/h and loadKg in kilograms.
 
 F8 starts recording even with F3 off. Drive through the affected area while REC is visible. Press F8 again before closing the tab to save a JSON report. The menu lets you download it again until you reload or record another run. Pauses and hidden tabs are excluded. Reports stay local. Review them before sharing. They include version, start time, browser, graphics adapter, display settings, vehicle, job, positions, frame timing, main-thread work, callback intervals, cap skips, reflection passes and GPU timings where available.
 

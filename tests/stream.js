@@ -141,9 +141,13 @@ window.exitView = async ([s, x, y, h, t]) => {
   window.t ??= performance.now();
   tick((window.t += 70));
 };
-window.inspectTraffic = () => {
+window.inspectTraffic = (index = 0) => {
   const a = pos(516, -2);
-  const car = cars[0].a;
+  for (const template of cars) {
+    template.a.removeFromParent();
+  }
+  const car = cars[index].a;
+  scene.add(car);
   car.position.set(a.x, a.h, -a.y);
   car.rotation.y = -a.t;
   const eye = car.localToWorld(new Vector3(5, 1.9, 6));
@@ -188,3 +192,101 @@ window.parking = () => ({
 });
 window.backUp = () => drive(0.05, 0, false, true, false);
 window.stopTruck = () => drive(1, 0, false, false, true);
+
+import { lanes, fleet } from '../src/traffic.js';
+window.junctionView = async (index, axis, distance) => {
+  const lane = lanes[index];
+  const p = lane.at(lane[axis] - distance);
+  await window.exitView([3866, p.x, p.y, p.h, p.t]);
+  return scene.children
+    .filter((o) => o.name === 'road-traffic' && o.visible)
+    .map((o) => o.position.toArray());
+};
+
+window.freightView = async (kind) => {
+  const candidate = fleet().filter((o) => o.kind === kind)[1];
+  const q = candidate.lane.at(candidate.s + 24);
+  await window.exitView([
+    kind === 'mail' ? 2180 : 956,
+    q.x - 3.64 * Math.cos(q.t),
+    q.y + 3.64 * Math.sin(q.t),
+    q.h,
+    q.t + Math.PI,
+  ]);
+  return scene.children.some((o) => o.userData.kind === kind && o.visible && o.children[0].visible);
+};
+
+import { lighting } from '../src/engine.js';
+window.roadLights = () => ({
+  beams: lighting.beamCount.value,
+  lit: scene.children.filter((o) => o.name === 'road-traffic' && o.visible && o.children[4].visible)
+    .length,
+  mirrors: sideMirrorCalls,
+});
+
+import { cityTraffic, tankerLevel } from '../src/city-traffic.js';
+window.tankerPreview = (level) => {
+  const root = scene.children.find(
+    (o) => o.userData.kind === 'milk' && o.visible && o.children[0].visible,
+  );
+  const [near, far, mid] = root.children;
+  const parts = [near, mid, far];
+  const distance = [360, 310, 309, 128, 127, 135, 142, 315, 330];
+  const car = {};
+  const levels = distance.map((d) => (car.level = tankerLevel(car, d)));
+  const sizes = parts.map((part) => {
+    const clone = part.clone();
+    clone.updateMatrixWorld(true);
+    return new Box3().setFromObject(clone).getSize(new Vector3()).toArray();
+  });
+  const triangles = [mid, far].map((part) => part.children[0].geometry.index.count / 3);
+  const old = parts.map((p) => p.visible);
+  parts.forEach((p, i) => {
+    p.visible = i === level;
+  });
+  cam.position.copy(root.localToWorld(new Vector3(-7, 3.8, 8)));
+  cam.lookAt(root.localToWorld(new Vector3(0, 1.3, 0)));
+  dome.position.copy(cam.position);
+  draw();
+  parts.forEach((p, i) => {
+    p.visible = old[i];
+  });
+  return { levels, sizes, triangles };
+};
+window.blinkTest = () => {
+  function sample(time) {
+    cityTraffic(0, time, false);
+    return scene.children
+      .filter((o) => o.name === 'road-traffic' && o.visible)
+      .map((o) => Number(o.children[6].visible) - Number(o.children[5].visible));
+  }
+  return [sample(0), sample(0.37), sample(0.74)];
+};
+
+import { surface } from '../src/grip.js';
+window.surfaceState = () => [surface.name, lighting.wetness.value];
+window.roadPose = (s) => {
+  const p = pos(s, 1.8);
+  return [p.x, p.y, p.h, p.t];
+};
+
+// Sample corresponding points on the postal doors, independent of resolution.
+window.doorSample = () => {
+  const gl = ren.getContext();
+  const { drawingBufferWidth: w, drawingBufferHeight: h } = gl;
+  const rgb = new Uint8Array(w * h * 4);
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, rgb);
+  const grid = [];
+  for (let y = 1.36; y < 3.32; y += 0.04) {
+    for (let x = -0.82; x < 0.83; x += 0.04) {
+      const q = truck.localToWorld(new Vector3(x, y, 3.711)).project(cam);
+      const i = 4 * (Math.floor(((1 + q.y) * h) / 2) * w + Math.floor(((1 + q.x) * w) / 2));
+      grid.push((rgb[i] + 2 * rgb[i + 1] + rgb[i + 2]) / 4);
+    }
+  }
+  return {
+    brightness: grid.reduce((sum, n) => sum + n, 0) / grid.length,
+    age: farSun.target.position.distanceTo(sun.target.position),
+    eye: cam.position.toArray(),
+  };
+};

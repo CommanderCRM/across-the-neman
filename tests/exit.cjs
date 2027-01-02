@@ -6,7 +6,10 @@ const assert = require('node:assert/strict');
     const p = await b.newPage({ viewport: { width: 1054, height: 545 } });
     const errors = [];
     p.on('pageerror', (e) => errors.push(String(e)));
-    await p.addInitScript(() => (window.requestAnimationFrame = (f) => (window.tick = f)));
+    await p.addInitScript(() => {
+      localStorage.setItem('neman.language', 'en');
+      window.requestAnimationFrame = (f) => (window.tick = f);
+    });
     await p.context().setOffline(true);
     await p.goto(require('node:url').pathToFileURL('.trial/index.html').href);
     await p.waitForFunction(() => window.exitView, null, { polling: 100, timeout: 90000 });
@@ -43,15 +46,22 @@ const assert = require('node:assert/strict');
     }
     const dimensions = await p.evaluate(() => inspectTraffic());
     await shot('car');
-    assert.equal(dimensions.length, 7);
+    console.log(dimensions);
+    for (const index of [1, 3, 4, 6, 7]) {
+      await p.evaluate((i) => window.inspectTraffic(i), index);
+      await shot('car' + index);
+    }
+    assert.equal(dimensions.length, 8);
     dimensions.forEach(([w, h, l], i) => {
       if (i % 3 === 2) {
         assert.ok(h > 2);
       } else {
-        assert.ok(h > 1.39 && h < 1.46 && w < 2 && l > 4.1 && l < 4.4);
+        const height = [1.44, 1.4, 0, 1.529, 1.522, 0, 1.38, 1.4][i];
+        assert.ok(Math.abs(h - height) < 0.012 && w < 2);
+        assert.ok(Math.abs(l - [4.32, 4.08, 0, 4.32, 4.58, 0, 4.58, 4.21][i]) < 0.035);
       }
     });
-    console.log('Three exit views and seven traffic vehicles OK');
+    console.log('Three exit views and eight traffic vehicles OK');
     assert.deepEqual(errors, []);
   } finally {
     await b.close();

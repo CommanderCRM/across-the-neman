@@ -11,6 +11,17 @@ export function soundscape(ctx, output, profile, clips) {
   cabin.frequency.value = 17000;
   cabin.Q.value = -3;
   cabin.connect(output);
+  // Two short, filtered reflections from nearby yard walls.
+  const reflections = [0.039, 0.078].map((seconds) => {
+    const delay = ctx.createDelay(0.1);
+    delay.delayTime.value = seconds;
+    const wall = ctx.createBiquadFilter();
+    wall.frequency.value = 1650;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    cabin.connect(delay).connect(wall).connect(gain).connect(output);
+    return gain;
+  });
   const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const data = noise.getChannelData(0);
   for (let i = 0; i < data.length; i++) {
@@ -78,6 +89,16 @@ export function soundscape(ctx, output, profile, clips) {
   }
   function update(s, now = ctx.currentTime) {
     const { speed, rpm, load, backwards, shoulder, skid, hit } = s;
+    reflections.forEach((g, i) =>
+      g.gain.setTargetAtTime((s.yard ?? 0) * (i ? 0.105 : 0.19), now, 0.09),
+    );
+    if (s.joints && speed > 0.18) {
+      const amount = Math.min(1, speed / 12) * (s.loaded ? 1.18 : 1);
+      for (let i = 0; i < s.joints; i++) {
+        transient(now + 0.022 * i, amount * 0.94, profile.bodyHz, 0.16, 1.9);
+        transient(now + 0.022 * i, amount * 0.33, 830, 0.06);
+      }
+    }
     const road = Math.min(1, speed / 21);
     const spin = Math.min(1, speed / 2);
     const flutter = Math.sin(now * 29) + 0.5 * Math.sin(now * 53);
@@ -109,15 +130,20 @@ export function soundscape(ctx, output, profile, clips) {
       backwards ? 90 + speed * profile.whine : 95 + speed * 22,
     );
     tread(now, Math.sqrt(road) * (isDiesel ? 0.29 : 0.33), 0.62 + road * 0.72, 170 + road * 340);
-    spray(now, road * 0.093 * (1 - shoulder * 0.65), 0.74 + road * 0.52, 1450 + road * 1380);
+    spray(
+      now,
+      road * (s.wet ? 0.165 : s.snow ? 0.034 : 0.068) * (1 - shoulder * 0.65),
+      0.74 + road * 0.52,
+      1450 + road * 1380,
+    );
     gravel(now, shoulder * Math.sqrt(road) * (0.65 + 0.13 * flutter), 0.6 + road * 0.71);
     friction(
       now,
-      skid * (isDiesel ? 0.62 : 0.7),
+      skid * (s.snow ? 0.42 : isDiesel ? 0.62 : 0.7),
       1,
-      (isDiesel ? 910 : 755) + speed * 13 + flutter * 36,
+      (s.snow ? 325 : isDiesel ? 910 : 755) + speed * 13 + flutter * 36,
     );
-    squeak(now, skid * 0.32, 1, 1830 + flutter * 89 + road * 310);
+    squeak(now, skid * (s.snow ? 0.048 : 0.32), 1, 1830 + flutter * 89 + road * 310);
     brake(
       now,
       s.braking ? 0.27 * spin : 0,
@@ -160,6 +186,9 @@ export function soundscape(ctx, output, profile, clips) {
       }
       sources.clear();
       cabin.disconnect();
+      for (const gain of reflections) {
+        gain.disconnect();
+      }
     },
   };
 }

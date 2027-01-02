@@ -7,7 +7,8 @@ const bundle = es.buildSync({
  export * from './src/physics.js';
  export * from './src/routing.js';
  export * from './src/delivery.js';
- export * from './src/orders.js';`,
+ export * from './src/orders.js';
+export {lanes,driver,touches,advance} from './src/traffic.js';`,
     resolveDir: process.cwd(),
   },
   bundle: true,
@@ -100,7 +101,7 @@ assert.notEqual(n.remaining, rerouted);
 assert.ok(n.track.some((p) => p.x === 554 && p.y === -293));
 
 // Drive with the same rear-axle pursuit used by the intercity test.
-function follow(line, target) {
+function follow(line, target, traffic = []) {
   const path = points(line);
   let i = 0;
   for (let k = 0; k < 50000; k++) {
@@ -118,12 +119,21 @@ function follow(line, target) {
       2 * n.baseLength * (dx * Math.cos(n.heading) - dy * Math.sin(n.heading)),
       Math.max(1, dx * dx + dy * dy),
     );
+    if (traffic.length) {
+      n.advance(
+        traffic,
+        { ...n.truckPos, t: n.heading, speed: n.v, shape: n.spec.collision },
+        0.025,
+      );
+    }
     n.drive(
       0.025,
       Math.abs(steer) > Math.abs(n.steer) * 0.87 ? Math.sign(steer) : 0,
       n.v < 2.1,
       false,
       false,
+      [],
+      (x, y, t) => traffic.some((car) => n.touches(car.p, { x, y, t }, n.spec.collision)),
     );
     assert.ok(!n.blocked, 'Blocked ' + JSON.stringify(n.truckPos));
     if (distance(n.truckPos, target) < 0.54) {
@@ -285,3 +295,50 @@ assert.deepEqual(
   collection.steps.map((s) => s.inventory.milk),
   [1200, 3000, 0],
 );
+
+// Approach the print works on the right, turn in while followed, then
+// reverse towards the road with the queue held clear of the driveway.
+n.vehicle(n.freeDrive('Mercedes-Benz 814 E', 'print'));
+const entry = n.stops[print].a;
+const start = n.xy(entry, 1.8, -42);
+n.place({ ...start, s: 3778 }, entry.t);
+const lane = n.lanes[1];
+let behind = 0;
+for (let i = 0; i < lane.total; i++) {
+  const [x, z] = n.localXY(entry, lane.at(i));
+  if (Math.abs(x - 1.8) < 1 && Math.abs(z + 65) < 0.6) {
+    behind = i;
+    break;
+  }
+}
+assert.ok(behind > 0);
+const trailing = n.driver(lane, behind, 8);
+follow(
+  [start, n.xy(entry, 1.8, -7), n.xy(entry, 3, -3), n.xy(entry, 7, 0), n.stops[print].stop],
+  n.stops[print].stop,
+  [trailing],
+);
+assert.equal(n.atBay(), print);
+assert.ok(trailing.s > behind);
+console.log('Print yard turn with following traffic passed');
+const arriving = n.driver(lane, behind + 24, 9);
+for (let k = 0; k < 260; k++) {
+  n.advance(
+    [arriving],
+    { ...n.truckPos, t: n.heading, speed: n.v, shape: n.spec.collision },
+    0.025,
+  );
+  const leaving = n.localXY(entry, n.truckPos)[0] > 4;
+  n.drive(0.025, 0, false, leaving && n.v > -2, !leaving, [], (x, y, t) =>
+    n.touches(arriving.p, { x, y, t }, n.spec.collision),
+  );
+  assert.ok(!n.blocked);
+}
+console.log(
+  'Reverse clearance',
+  n.localXY(entry, n.truckPos),
+  n.localXY(entry, arriving.p),
+  arriving.speed,
+);
+assert.ok(n.localXY(entry, n.truckPos)[0] < 6);
+assert.ok(n.localXY(entry, arriving.p)[1] < -10 && arriving.speed < 0.1);

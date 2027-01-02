@@ -28,8 +28,7 @@ function accelerate(station) {
   for (let i = 0; i < 320; i++) {
     g.drive(dt, 0, true, false, false);
     const p = { ...g.truckPos, t: g.heading };
-    const elevation = (d) => g.nearest(g.xy(p, 0, d)).h;
-    const pitch = Math.atan((elevation(2.4) - elevation(-2.4)) / 4.8);
+    const pitch = g.ride.grade;
     g.camera(cam, 3, p, pitch, 0, dt);
     if (g.v * 3.6 > 20) {
       shoulder = Math.max(shoulder, g.shoulder);

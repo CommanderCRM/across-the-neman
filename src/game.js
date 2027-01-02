@@ -1,3 +1,4 @@
+import { cityTraffic, resetTraffic, trafficContact } from './city-traffic.js';
 import { onLanguageChange, tr } from './language.js';
 import { bindPlaces } from './places.js';
 import { orders, fleet, freeDrive } from './orders.js';
@@ -5,7 +6,7 @@ import { graphics } from './graphics.js';
 import { pacer, controller } from './pacing.js';
 import { diagnostics, picking, meter } from './diagnostics.js';
 import { visibility } from './detail.js';
-import { clamp, pos, xy, nearest, stops } from './network.js';
+import { clamp, pos, stops } from './network.js';
 import {
   $,
   scene,
@@ -21,7 +22,7 @@ import {
 import { flush } from './shared.js';
 import { riverPlane, ice, flatRiver, waveMap } from './terrain.js';
 import { finish } from './vegetation.js';
-import { showVehicle, axles, truck, cars, lamp, body, under } from './vehicles.js';
+import { showVehicle, axles, truck, lamp, body, under } from './vehicles.js';
 import { atmosphere, weather, winterScene } from './weather.js';
 import {
   activeJob,
@@ -34,6 +35,7 @@ import {
   heading,
   travel,
   lean,
+  ride,
   truckPos,
   resetPosition,
   drive,
@@ -67,8 +69,8 @@ function reset() {
   resetLoad();
   time = 0;
   resetPosition();
+  resetTraffic();
   selectTarget(activeJob.itinerary[1] ?? -1);
-  cars.forEach((c, i) => (c.s = 830 + i * 820));
 }
 
 $('action').onclick = () => interact(time, paused);
@@ -103,11 +105,14 @@ $('restart').onclick = () => {
   reset();
   panel(false);
 };
-diagnostics((active) => {
-  panel(false);
-  paused = active;
-  pauseAudio(active);
-});
+diagnostics(
+  (active) => {
+    panel(false);
+    paused = active;
+    pauseAudio(active);
+  },
+  () => view,
+);
 winterScene();
 reset();
 const jobs = $('jobs');
@@ -394,27 +399,21 @@ function frame(t) {
   const brake = keys.Space;
   const turn = +!!(keys.KeyD || keys.ArrowRight) - +!!(keys.KeyA || keys.ArrowLeft);
   time += dt;
-  for (const c of cars) {
-    c.s -= dt * 12;
-    const a = pos(c.s, -2);
-    c.a.position.set(a.x, a.h, -a.y);
-    c.a.rotation.y = -a.t;
-    c.a.visible = c.s > 0 && c.s < 3870;
-  }
-  drive(dt, turn, gas, reverse, brake, axles);
+  cityTraffic(dt, time, view === 3);
+  drive(dt, turn, gas, reverse, brake, axles, trafficContact);
   updateStream(truckPos);
   const p = truckPos;
   const msg = status(time);
-  const fn = xy({ ...p, t: heading }, 0, 2.4);
-  const bk = xy({ ...p, t: heading }, 0, -2.4);
-  const pitch = Math.atan((nearest(fn).h - nearest(bk).h) / 4.8);
+  const pitch = ride.grade;
   truck.position.set(p.x, p.h, -p.y);
   truck.rotation.order = 'YXZ';
   truck.rotation.y = -heading;
   truck.rotation.x = pitch;
-  body.rotation.z = lean;
+  body.rotation.set(ride.pitch.value, 0, lean);
+  body.position.y = ride.bounce.value;
   lamp.color.set(brake || !v || reverse ? 0xff2a16 : 0xa42218);
   for (const { pivot, d, front } of axles) {
+    pivot.position.y = spec.wheelRadius + ride.wheels[(front ? 0 : 2) + (d > 0 ? 1 : 0)];
     if (front) {
       pivot.rotation.y = -Math.atan2(
         baseLength * Math.tan(steer),

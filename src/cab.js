@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { ren, cam, $ } from './engine.js';
 import { graphics } from './graphics.js';
 import { period, forecast, weather } from './weather.js';
-import { steer, lean, v } from './physics.js';
+import { steer, lean, ride, v } from './physics.js';
 import { gear, rpm } from './audio.js';
 import { mirrors, reflect } from './mirrors.js';
 
@@ -480,7 +480,7 @@ export function cockpit(elapsed) {
   eye.aspect = cam.aspect;
   eye.updateProjectionMatrix();
   eye.position.set(lean * 0.24, 0, 0);
-  eye.rotation.set(glance.pitch, glance.yaw, -lean * 0.35, 'YXZ');
+  eye.rotation.set(glance.pitch - ride.pitch.value * 0.45, glance.yaw, -lean * 0.35, 'YXZ');
   eye.updateMatrixWorld();
   clipping.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
   frustum.setFromProjectionMatrix(clipping);

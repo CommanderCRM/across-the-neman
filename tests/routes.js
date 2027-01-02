@@ -1,3 +1,4 @@
+import { surface } from '../src/grip.js';
 import { offices, xy, PI, dist, clamp, pos, branches } from '../src/network.js';
 import {
   place,
@@ -105,7 +106,7 @@ export async function run(back = false, visit = null) {
     );
     const turn = clamp((desired * (1 + 0.012 * v * v)) / 0.67, -1, 1);
     const vmax = Math.min(
-      13,
+      surface.name === 'packed' ? 6 : 13,
       2 +
         Math.min(
           ...[418, 975, 2930, 3634, 3955, 4032].map((n) => Math.max(0, Math.abs(s - n) - 28)),
@@ -129,9 +130,10 @@ export async function run(back = false, visit = null) {
       break;
     }
   }
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 80 && v !== 0; i++) {
     drive(0.025, 0, false, false, true);
   }
+  assert.equal(v, 0);
   assert.equal(atBay(), back ? 0 : 1);
   interact(0, false);
   assert.equal(count, 1);
