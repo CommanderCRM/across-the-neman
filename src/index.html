@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <canvas id="cab" hidden></canvas>
+    <output id="cab" hidden></output>
     <div id="loading" data-en="ACROSS THE NEMAN　{{VERSION}}　 ▰▰▰▰▰▱　Loading…">
       ЧЕРЕЗ НЕМАН　{{VERSION}}　 ▰▰▰▰▰▱　Загрузка…
     </div>
@@ -70,6 +70,24 @@
             </select></label
           >
           <label
+            ><span data-en="Mirrors">Зеркала</span
+            ><select id="mirrors">
+              <option value="off" data-en="Off">Выкл.</option>
+              <option value="192">104 × 192</option>
+              <option value="320">173 × 320</option>
+              <option value="512">276 × 512</option>
+            </select></label
+          >
+          <label
+            ><span data-en="Mirror update rate">Частота зеркал</span
+            ><select id="mirrorRate">
+              <option value="10">10 FPS</option>
+              <option value="20">20 FPS</option>
+              <option value="30">30 FPS</option>
+              <option value="60">60 FPS</option>
+            </select></label
+          >
+          <label
             ><span data-en="Shadows">Тени</span>
             <select id="shadows">
               <option value="both" data-en="All">Все</option>
@@ -114,6 +132,8 @@
           ><br /><span data-en="E　Load and unload">E　Погрузка и выгрузка</span><br /><span
             data-en="V　Cab / exterior"
             >V　Кабина / снаружи</span
+          ><br /><span data-en="Hold Z / X　Look left / right"
+            >Удерживайте Z / X　Взгляд влево / вправо</span
           ><br /><span data-en="M　Map and route">M　Карта и маршрут</span>
         </p>
         <button id="close" data-en="Resume driving">Продолжить поездку</button>

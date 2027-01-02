@@ -23,6 +23,8 @@ Choose **English** or **Русский** at the top right of dispatch or in the 
 
 For free driving, choose any vehicle and one of ten businesses. Press **F2** for dispatch, **M** for the map and **E** to handle cargo on a job.
 
+Press **V** for the driver's seat. Hold **Z** to check the left mirror or **X** for the right one. Release the key to face the road. Mirror resolution and refresh rate are in the graphics menu.
+
 ## Build from source
 
 Install Node.js 24 or later and npm. The repository includes all game data.

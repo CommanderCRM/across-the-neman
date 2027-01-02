@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.15.1 — Cab camera stability
+
+Removed distance-based vertical oscillation from the cab camera and instruments. The road gradient and cornering roll still affect the view.
+
+## 1.15.0 — Driving from the cab
+
+- Replaced the flat dashboard with a left-hand driving position for the Mercedes-Benz 814 E, GAZ-53 and both GAZelles. Each cab family has its own windscreen, instrument cluster and wheel.
+- Hold Z or X for a side view. Mirrors show the active body, traffic and loading bay. Change mirror resolution and refresh rate independently in graphics settings.
+- Added sideMirrorCalls to F8 reports. The existing mirrorCalls column still measures river reflections.
+
 ## 1.14.6 — English interface
 
 Added Russian and English selectors in dispatch and the pause menu. Switching languages preserves the current job, load and GPS destination. Localised the map, cargo actions, settings, diagnostics and accessible control labels. Roadside signs retain local spelling.

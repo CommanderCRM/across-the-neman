@@ -1,3 +1,4 @@
+import { sideMirrorCalls } from './mirrors.js';
 import { onLanguageChange, tr } from './language.js';
 import { graphics } from './graphics.js';
 import { gpuTimer } from './gpu-time.js';
@@ -134,6 +135,8 @@ button.onclick = () => {
         gpuMs:
           'asynchronous WebGL elapsed time for draw, null when unavailable, invalid or pending',
         skippedRAF: 'callbacks rejected by limiter before next frame',
+        sideMirrorCalls:
+          'combined draw calls for the two cab mirrors, zero when inactive or reused',
         mirrorCalls: 'draw calls in river reflection, zero when inactive or reused',
         unskippedLongMs:
           'total duration of intervals >=29 ms with no callback rejected by the limiter',
@@ -161,6 +164,7 @@ button.onclick = () => {
         'callbackLagMs',
         'drawSubmitMs',
         'rafMs',
+        'sideMirrorCalls',
       ],
       settings: [],
       samples: [],
@@ -249,6 +253,7 @@ export function recordFrame(t, limit, view) {
     round(beginTime - t),
     round(end - drawTime),
     [],
+    sideMirrorCalls,
   ];
   timer.end(row);
   const { samples, settings } = run;
@@ -276,6 +281,8 @@ export function recordFrame(t, limit, view) {
     last.job !== activeJob.title ||
     last.limit !== limit ||
     last.view !== view ||
+    last.mirrors !== graphics.mirrors ||
+    last.mirrorRate !== graphics.mirrorRate ||
     last.quality !== quality ||
     last.period !== period ||
     last.forecast !== forecast ||

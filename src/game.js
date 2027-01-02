@@ -40,7 +40,9 @@ import {
 } from './physics.js';
 import { selectTarget } from './routing.js';
 import { bindMap, gpsScreen, toggleMap, big } from './map.js';
-import { speedometer, glass, cockpit } from './instruments.js';
+import { cockpit } from './cab.js';
+import { invalidateMirrors } from './mirrors.js';
+import { speedometer } from './instruments.js';
 import { enableAudio, pauseAudio, resetAudio, transmission } from './audio.js';
 import { interact, status, resetLoad } from './delivery.js';
 import { camera } from './camera.js';
@@ -60,6 +62,7 @@ let paused = false;
 let elapsed = 0;
 
 function reset() {
+  invalidateMirrors();
   resetAudio();
   resetLoad();
   time = 0;
@@ -378,6 +381,9 @@ function frame(t) {
       preview = false;
       applyView(truckPos, 0);
       draw();
+      if (view === 3) {
+        cockpit(elapsed);
+      }
     }
     requestAnimationFrame(frame);
     return;
@@ -418,9 +424,9 @@ function frame(t) {
   }
   transmission(dt, gas, reverse, brake, time, view === 3, pitch);
   truck.visible = view !== 3;
-  glass.hidden = view !== 3;
+  $('cab').hidden = view !== 3;
   document.body.classList.toggle('inside', view === 3);
-  camera(view, p, pitch);
+  camera(cam, view, p, pitch, Number(!!keys.KeyX) - Number(!!keys.KeyZ), dt);
   atmosphere(p, heading, s, elapsed);
   dome.position.copy(cam.position);
   elapsed += dt;
@@ -433,14 +439,17 @@ function frame(t) {
   if ($('msg').textContent !== msg) {
     $('msg').textContent = msg;
   }
-  if (view === 3) {
-    cockpit(elapsed);
-  }
+
   applyView(p, frameTime);
   riverPlane.userData.clock = elapsed;
   riverPlane.userData.mirrorCalls = 0;
   beginDraw();
   draw();
+  if (view === 3) {
+    cockpit(elapsed);
+  } else {
+    invalidateMirrors();
+  }
   recordFrame(t, limit, view);
   meter(t, false, limit);
   requestAnimationFrame(frame);

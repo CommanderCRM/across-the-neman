@@ -177,3 +177,13 @@ Run `node tools/build.cjs --test` then `node tests/remaster.cjs views`. The outp
 ## Additional visual references
 
 The [Pagėgiai post office](https://www.info.lt/imones/Pag%C4%97gi%C5%B3-pa%C5%A1tas/2059480) at Vilniaus g. 26 informed the starting location. The project also consulted [Tilsit photographs](https://www.kuzmitch.ru/tilsit/go/tilsit-17.html), [a bridge illustration](https://cbr.ru/cash_circulation/memorable_coins/coins_base/ShowCoins/?cat_num=5111-0362), [Sovetsk photographs](https://www.gw2ru.com/education/238448-sovetsk-in-3-russian-words) and [Lithuanian road regulations](https://www.e-tar.lt/rs/legalact/TAR.6843273ED80A/). These links document design research. No rights to the linked material are implied.
+
+## Driver view in 1.15.0
+
+The world and the interior use the same vertical field of view and head angles. src/seat.js holds the eye position, glazing and mirror mounts in metres relative to each truck. The geometry follows the game's exterior models. The viewpoint and trim are approximations. Use the same seat for both GAZelles. Their rear bodies come from the active exterior mesh.
+
+The instrument layouts draw on the [Mercedes 814 cluster](https://www.njuskalo.hr/mali-kamioni/mercedes-814-oglas-2522334), [GAZ-53 cab](https://t-magazine.ru/pages/gaz53/) and [early GAZelle instruments](https://www.gazelleclub.ru/forum/topic/58879-priborka-gazelsobol-do-2002-gv-bu-moskva/). The separate tachometer on the GAZ-53 is an imagined retrofit. No reference photos are distributed.
+
+src/cab.js draws a separate near-field scene after the road pass. src/mirrors.js temporarily restores the active truck and uses flat water and existing shadows. The F8 sideMirrorCalls column counts draw calls for the side views. A zero means the mirrors were disabled, out of view or reusing their last frame.
+
+After building with node tools/build.cjs --test, run node tests/cab.cjs for cab views and reversing at both postal yards. This test places the truck on the approach to each bay. The independent node tests/journey.cjs simulation drives the full road in both directions. Run node tests/cab-cost.cjs to compare F8 draw counts during identical short drives with a fixed simulation clock. Measure physical frame rates separately on the target machine.

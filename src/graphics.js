@@ -2,6 +2,8 @@ import { onLanguageChange, tr } from './language.js';
 const $ = (id) => document.getElementById(id);
 const defaults = (high) => ({
   resolution: high ? '80' : 'auto',
+  mirrors: high ? '320' : '192',
+  mirrorRate: high ? '20' : '10',
   aa: high ? 'FXAA' : 'off',
   shadows: high ? 'both' : 'near',
   contact: high,

@@ -1,21 +1,34 @@
+import { seat as driverSeat, glance, look } from './seat.js';
 import * as T from 'three';
 import { mix, dist, stops as offices, xy } from './network.js';
-import { cam } from './engine.js';
 import { spec, activeJob, milk, s, heading, followYaw, travel, lean } from './physics.js';
 
-function camera(view, p, pitch) {
+function camera(cam, view, p, pitch, side, dt) {
+  if (view === 3) {
+    look(side, dt);
+  } else {
+    glance.yaw = 0;
+    glance.pitch = -0.18;
+  }
+  const fov = view === 3 ? 59 - Math.max(0, Math.abs(glance.yaw) - 0.67) * 35 : 52;
+  if (cam.fov !== fov) {
+    cam.fov = fov;
+    cam.updateProjectionMatrix();
+  }
   const van = spec.family === 'gazelle';
   if (view === 3) {
     const ax = Math.sin(heading);
     const ay = Math.cos(heading);
-    const seat = van ? 1.39 : milk ? 1.08 : 2.7;
+    const { forward: seat, left, eye } = driverSeat();
     cam.position.set(
-      p.x + seat * ax - (van ? 0.43 : 0.56) * ay,
-      p.h + (van ? 1.73 : milk ? 2.06 : 2.13) + pitch * seat + 0.014 * Math.sin(travel * 0.81),
-      -p.y - seat * ay - (van ? 0.43 : 0.56) * ax,
+      p.x + seat * ax - left * ay,
+      p.h + eye + pitch * seat,
+      -p.y - seat * ay - left * ax,
     );
     cam.rotation.order = 'YXZ';
-    cam.rotation.set(pitch - 0.108, -heading, lean * 0.45);
+    cam.rotation.set(pitch, -heading, lean * 0.45);
+    cam.rotateY(glance.yaw);
+    cam.rotateX(glance.pitch);
   } else {
     const tight = Math.min(
       ...[2380, 2888, 2919].map((i) => T.MathUtils.smoothstep(Math.abs(s - i), 14, 33)),

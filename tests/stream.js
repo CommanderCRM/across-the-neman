@@ -168,3 +168,23 @@ window.inspectPostal = ([x, y, z]) => {
   draw();
   return axles.map(({ pivot, front }) => [pivot.position.z, front]);
 };
+
+import { offices, xy } from '../src/network.js';
+import { sideMirrorCalls, mirrors } from '../src/mirrors.js';
+import { atBay, v } from '../src/physics.js';
+window.approach = async (index) => {
+  const o = offices[index];
+  place(xy(o.a, 6 * o.d, 0), o.a.t - (o.d * Math.PI) / 2);
+  await settle(truckPos);
+};
+window.parking = () => ({
+  bay: atBay(),
+  speed: v,
+  cargo,
+  count,
+  sideMirrorCalls,
+  height: mirrors[0].target.height,
+  visible: truck.visible,
+});
+window.backUp = () => drive(0.05, 0, false, true, false);
+window.stopTruck = () => drive(1, 0, false, false, true);

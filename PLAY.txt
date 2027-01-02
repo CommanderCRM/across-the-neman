@@ -20,6 +20,7 @@ A/D or Left/Right   Steer
 E                   Confirm a stop, load, exchange or unload
 R                   Restart the current job or reset free driving
 C / V               Cycle four cameras / select the cab
+Z / X               Hold to look left / right from the cab
 T / F               Change time of day / weather
 N                   Toggle sound
 M                   Open or close the full map
@@ -50,6 +51,14 @@ Audio starts with a trip. The cab softens high frequencies. The map, pause scree
 The default frame cap is 60 FPS. The menu also offers 30, 120 and uncapped rendering. Display refresh, power saving and hardware affect the actual rate. Try the light preset if motion is uneven. The high preset uses FXAA at 80% by default. Auto varies from 80 to 100%. Fixed options are 70, 80, 90 and 100% of the preset resolution. Instruments and menus keep their size. Choose FXAA, supported 4x MSAA or no smoothing. Adjust sunlight shadows, contact shadows, river and road reflections and atmospheric effects separately. Switching presets restores their defaults.
 
 High quality adds damp-road reflections, height fog and headlight scattering. Water and ice warm up during loading. River reflections include sky, terrain, building shells and large structures. Try T or F to compare conditions.
+
+DRIVING FROM THE CAB
+
+The seat is on the left. The windscreen and side windows stay fixed to the truck. Hold Z or X to check each mirror while reversing. Keep the rear corner of the body inside the painted bay lines. Stop and press E when the loading prompt appears.
+
+The wheel, speedometer and tachometer follow the simulation. The smaller gauges show nominal values. Dashboard lights and wipers respond automatically to light and weather. The radio and switches are decorative.
+
+In the graphics menu, choose Off or a mirror resolution and an update limit of 10, 20, 30 or 60 FPS. Only mirrors in view need fresh frames. To measure their cost, record F8 reports while looking in the same direction on each run.
 
 DIAGNOSTICS
 
